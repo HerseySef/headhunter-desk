@@ -809,4 +809,199 @@ function jobs(){
 }
 maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));jsel();
 go(T.tab==='auto'?(S.req?(S.cands.length?2:1):0):+T.tab);badge();ind('All changes saved');
-</script></body></html>
+</script><script>
+(function(){
+'use strict';
+if(window.__HDQ_EXTENDED__) return;
+window.__HDQ_EXTENDED__=true;
+const HDQ={calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1),activeEmojiTarget:null,recent:['🌾','💼','👤','⭐','📌','🤝','📞','✉️','📅','✅','⚡','🌍','🚀','🏆'],
+ modules:[['0','JD / Requirements'],['1','Sourcing'],['2','Candidates'],['3','Pipeline'],['4','Board / Follow-ups'],['5','Statistics'],['6','Dashboard']],
+ presets:{Sourcing:{tab:1,density:'ultracompact',candidateCardLayout:'compact',collapseGuides:true,showDetails:false,showMatch:true},Screening:{tab:2,density:'compact',candidateCardLayout:'detailed',collapseGuides:true,showDetails:true,showMatch:true},'Client review':{tab:3,density:'comfortable',candidateCardLayout:'detailed',collapseGuides:false,showDetails:true,showMatch:true},'Follow-up focus':{tab:4,density:'compact',candidateCardLayout:'compact',collapseGuides:true,showDetails:false,showMatch:false}}
+};
+const $id=id=>document.getElementById(id), qsa=s=>[...document.querySelectorAll(s)];
+// Safe defaults are additive: existing recruitment and theme fields are never replaced.
+const uxDefaults={density:'ultracompact',compactLabels:true,collapseGuides:true,formGap:7,tableGap:5,candidateCardLayout:'compact',navEmojis:['📄','🔎','👥','✉️','📋','📊','🏠'],stageEmojis:{New:'🆕',Contacted:'✉️',Replied:'💬',Interview:'🤝',Offer:'🏆',Rejected:'❌'},recentEmojis:HDQ.recent,hiddenModules:[],sectionOpacity:{jd:.84,sourcing:.78,candidates:.82,pipeline:.84,board:.82,stats:.84,dashboard:.84},workspacePresets:[]};
+Object.keys(uxDefaults).forEach(k=>{if(T[k]===undefined)T[k]=JSON.parse(JSON.stringify(uxDefaults[k]))});
+if(!Array.isArray(ALL.savedViews))ALL.savedViews=[];
+// User selected Ultra Compact as the initial working density.
+T.density='ultracompact';
+ALL.jobs.forEach(j=>{j.savedViews=Array.isArray(j.savedViews)?j.savedViews:[];j.cands=j.cands||[];j.cands.forEach(c=>{c.activity=Array.isArray(c.activity)?c.activity:[]})});
+// Add Studio controls to the existing tabs. Existing controls remain intact.
+if(SEC.Layout){const den=SEC.Layout.find(x=>x[0]==='density');if(den)den[3]=[['ultracompact','Ultra Compact'],['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']];SEC.Layout.push(['compactLabels','Shorter button labels','toggle'],['collapseGuides','Collapse help guides by default','toggle'],['formGap','Form field spacing','range',[2,16,1,'px']],['tableGap','Table cell spacing','range',[2,14,1,'px']],['candidateCardLayout','Candidate card layout','select',[['compact','Compact list'],['detailed','Detailed list'],['grid','Card grid']]])}
+if(SEC.Components)SEC.Components.push([''],['']);
+SEC.Emojis=[];SEC.Modules=[];SEC.Presets=[];
+// CSS variables drive the real app rather than a preview-only representation.
+const style=document.createElement('style');style.textContent=`
+:root{--hdq-form-gap:7px;--hdq-table-gap:5px;--hdq-opacity-jd:84%;--hdq-opacity-sourcing:78%;--hdq-opacity-candidates:82%;--hdq-opacity-pipeline:84%;--hdq-opacity-board:82%;--hdq-opacity-stats:84%;--hdq-opacity-dashboard:84%}
+html[data-density=ultracompact] body{font-size:13px;line-height:1.38}html[data-density=ultracompact] header{padding-top:8px!important;padding-bottom:5px!important}html[data-density=ultracompact] nav{padding-top:4px!important;padding-bottom:4px!important;gap:4px!important}html[data-density=ultracompact] nav button{padding:5px 9px!important;font-size:12px!important}html[data-density=ultracompact] .card{padding:9px!important;margin-bottom:7px!important;border-radius:8px!important}html[data-density=ultracompact] h3{font-size:13px!important;margin-bottom:5px!important}html[data-density=ultracompact] textarea{min-height:90px!important}html[data-density=ultracompact] input:not([type=checkbox]):not([type=range]),html[data-density=ultracompact] select{min-height:32px!important;padding:5px 8px!important;font-size:12px!important}html[data-density=ultracompact] .btn{padding:5px 9px!important;font-size:12px!important;border-radius:7px!important}html[data-density=ultracompact] .fld{margin:var(--hdq-form-gap) 0!important}html[data-density=ultracompact] .chip{padding:2px 7px;font-size:11px}
+html[data-density=compact] .fld{margin:calc(var(--hdq-form-gap)*1.25) 0!important}html[data-density=comfortable] .fld{margin:calc(var(--hdq-form-gap)*1.7) 0!important}html[data-density=spacious] .fld{margin:calc(var(--hdq-form-gap)*2) 0!important}
+.fld{margin:var(--hdq-form-gap) 0!important}.tbl th,.tbl td,table th,table td{padding:var(--hdq-table-gap) 7px!important}
+html[data-cardlayout=compact] .cand{padding:9px!important;gap:10px!important}html[data-cardlayout=compact] .cand .pct{font-size:21px!important}html[data-cardlayout=compact] .cand details{margin-top:3px}html[data-cardlayout=grid] #cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px}html[data-cardlayout=grid] #cands>.card:first-child,html[data-cardlayout=grid] #cands>#ov{grid-column:1/-1}html[data-cardlayout=grid] .cand{display:block;min-width:0}html[data-cardlayout=grid] .cand>div:first-child{display:flex;align-items:center;gap:8px;width:auto}html[data-cardlayout=grid] .cand .pct{font-size:20px}
+html[data-compact-labels="1"] main .btn{letter-spacing:-.01em}html[data-compact-labels="1"] .msg{font-size:11px}html[data-collapse-guides="1"] .hdq-guide{display:none!important}
+#hdq-global-search{position:relative;flex:0 1 230px;min-width:145px;max-width:270px}#hdq-global-search input{min-height:34px;padding:6px 10px;font-size:12px}#hdq-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:80;max-height:340px;overflow:auto;padding:5px}#hdq-search-results.hide{display:none!important}.hdq-search-hit{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-radius:7px;padding:8px;font:inherit;cursor:pointer}.hdq-search-hit:hover{background:var(--bg)}.hdq-search-hit small{display:block;color:var(--mu);font-size:11px}
+.hdq-emoji-btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:3px 7px;cursor:pointer;line-height:1.2}.hdq-emoji-picker{position:fixed;z-index:1200;width:min(300px,calc(100vw - 24px));max-height:300px;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 15px 42px rgba(0,0,0,.24);padding:10px}.hdq-emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}.hdq-emoji-grid button{border:0;background:transparent;border-radius:7px;padding:6px 2px;font-size:19px;cursor:pointer}.hdq-emoji-grid button:hover{background:var(--bg)}.hdq-emoji-picker input{min-height:34px!important;font-size:12px!important}
+.hdq-saved-views{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)}.hdq-saved-views select{width:auto;min-width:140px}.hdq-qmenu{display:inline-block;position:relative}.hdq-qmenu summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid var(--bd);border-radius:8px;padding:5px 9px;font-size:12px}.hdq-qmenu[open] .hdq-qmenu-panel{position:absolute;right:0;top:calc(100% + 4px);min-width:190px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px;box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:30}.hdq-qmenu-panel button,.hdq-qmenu-panel select{width:100%;margin:3px 0;text-align:left}.hdq-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.hdq-cal-day{min-height:70px;border:1px solid var(--bd);border-radius:8px;padding:5px;background:color-mix(in srgb,var(--card) 78%,transparent);font-size:11px;min-width:0}.hdq-cal-day.today{outline:2px solid var(--ac)}.hdq-cal-day.muted{opacity:.45}.hdq-cal-day .hdq-cal-event{display:block;margin-top:3px;border:0;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--tx);border-radius:5px;padding:2px 4px;width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.hdq-timeline{position:fixed;inset:0;background:rgba(5,10,18,.48);z-index:1190;display:flex;justify-content:flex-end}.hdq-timeline.hide{display:none!important}.hdq-timeline-panel{width:min(480px,100%);height:100%;overflow:auto;background:var(--card);color:var(--tx);padding:18px;box-shadow:-15px 0 40px rgba(0,0,0,.22)}.hdq-timeline-item{padding:9px 0;border-bottom:1px solid var(--bd)}.hdq-emoji-token{font-size:15px;margin-right:4px}.hdq-hidden-module{display:none!important}.hdq-module-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.hdq-module-controls label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:8px}.hdq-opacity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.hdq-opacity-grid label{display:block;border:1px solid var(--bd);padding:8px;border-radius:8px}.hdq-opacity-grid input{min-height:24px!important}.hdq-preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.hdq-preset{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:11px;text-align:left;cursor:pointer}.hdq-preset:hover{border-color:var(--ac)}.hdq-preset small{display:block;color:var(--mu);margin-top:3px}
+#t0 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-jd),transparent)}#t1 .card,#srcs .src{background:color-mix(in srgb,var(--card) var(--hdq-opacity-sourcing),transparent)}#t2 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-candidates),transparent)}#t3 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-pipeline),transparent)}#t4 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-board),transparent)}#t5 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-stats),transparent)}#t6 .card,#t6 .metric-card,#t6 .job-card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-dashboard),transparent)}
+@media(max-width:760px){#hdq-global-search{order:3;flex:1 1 100%;max-width:none}header .hd{flex-wrap:wrap}.hdq-cal-day{min-height:58px;padding:3px}.hdq-cal-day .hdq-cal-event{font-size:9px}.hdq-emoji-grid{grid-template-columns:repeat(7,1fr)}}
+`;
+document.head.appendChild(style);
+// Global search, guide toggle, and active-job emoji are injected into the existing header.
+const hd=$id('js')?.parentElement;
+if(hd&&!$id('hdq-global-search')){
+ const box=document.createElement('div');box.id='hdq-global-search';box.innerHTML=`<input id="hdq-search-input" type="search" placeholder="⌕ Search all jobs & candidates" autocomplete="off" aria-label="Search all jobs and candidates"><div id="hdq-search-results" class="hide"></div>`;
+ hd.insertBefore(box,$id('js'));
+ const guide=document.createElement('button');guide.id='hdq-guides-toggle';guide.className='btn s';guide.type='button';guide.textContent='ⓘ Guides';guide.title='Show or hide help text';hd.insertBefore(guide,$id('setb'));
+ const jobEmoji=document.createElement('button');jobEmoji.id='hdq-job-emoji';jobEmoji.className='hdq-emoji-btn';jobEmoji.type='button';jobEmoji.title='Set current job emoji';jobEmoji.textContent=S.emoji||'＋';hd.insertBefore(jobEmoji,$id('js'));
+}
+function applyUxStyles(){
+ const R=document.documentElement;
+ R.dataset.cardlayout=T.candidateCardLayout||'compact';
+ R.dataset.compactLabels=T.compactLabels?'1':'0';
+ R.dataset.collapseGuides=T.collapseGuides?'1':'0';
+ R.style.setProperty('--hdq-form-gap',(Number(T.formGap)||7)+'px');
+ R.style.setProperty('--hdq-table-gap',(Number(T.tableGap)||5)+'px');
+ const so=T.sectionOpacity||{};Object.entries({jd:'jd',sourcing:'sourcing',candidates:'candidates',pipeline:'pipeline',board:'board',stats:'stats',dashboard:'dashboard'}).forEach(([k,v])=>R.style.setProperty('--hdq-opacity-'+v,(Math.max(.2,Math.min(1,Number(so[k]??.82)))*100)+'%'));
+ applyHiddenModules();decorateGuides();applyCompactLabels();refreshNavEmojis();refreshJobEmoji();
+}
+const baseSetK=setK;setK=function(k,v){const r=baseSetK(k,v);applyUxStyles();return r};
+function applyHiddenModules(){
+ const hidden=new Set((T.hiddenModules||[]).map(String));
+ HDQ.modules.forEach(([i])=>{const n=$('nav').children[+i],s=$id('t'+i);if(n)n.classList.toggle('hdq-hidden-module',hidden.has(i));if(s)s.classList.toggle('hdq-hidden-module',hidden.has(i))});
+ if(hidden.has(String(TAB))){const fallback=!hidden.has('6')?6:([0,1,2,3,4,5].find(i=>!hidden.has(String(i)))??0);go(fallback)}
+}
+function refreshNavEmojis(){
+ const arr=T.navEmojis||[];tabs.forEach((label,i)=>{const b=$('nav').children[i];if(!b)return;b.dataset.hdqNavIndex=String(i);const em=arr[i]||'';b.textContent=(em?em+' ':'')+label});
+}
+function refreshJobEmoji(){const b=$id('hdq-job-emoji');if(b)b.textContent=S.emoji||'＋';if($id('js'))[...$('js').options].forEach(o=>{const j=ALL.jobs.find(x=>String(x.id)===String(o.value));if(j)o.textContent=(j.emoji?j.emoji+' ':'')+(j.name||'Job')+(j.client?' · '+j.client:'')})}
+function decorateGuides(){
+ qsa('main p,main .sub').forEach(el=>{if(el.closest('.hdq-saved-views,.hdq-calendar,.hdq-global-search'))return;const t=(el.textContent||'').trim();if(t.length>55&&/(paste|upload|ready-made|prepare|platforms|separate|scanned|candidate profile|browser|search|import|chatgpt|copy the prompt|requirements|follow-up)/i.test(t))el.classList.add('hdq-guide')});
+}
+const shortMap=[[/Prepare intelligent scoring prompt/i,'Score'],[/Prepare ChatGPT assessment for uploaded CVs/i,'Assess CVs'],[/Quick keyword-only estimate \(not recommended\)/i,'Quick estimate'],[/Prepare re-score prompt/i,'Re-score'],[/Compare selected/i,'Compare'],[/Client shortlist/i,'Shortlist'],[/Remove selected/i,'Remove'],[/Open workspace/i,'Open'],[/Edit details/i,'Edit'],[/Save & go to sourcing/i,'Save & source'],[/Analyze JD with ChatGPT/i,'Analyze JD'],[/Prepare sourcing prompt/i,'Source prompt'],[/Copy ChatGPT Prompt/i,'Copy prompt'],[/Import ChatGPT Results/i,'Import results']];
+function applyCompactLabels(){
+ qsa('main button,.drawer button').forEach(b=>{if(!b.dataset.hdqOriginalLabel)b.dataset.hdqOriginalLabel=(b.textContent||'').trim();const orig=b.dataset.hdqOriginalLabel;if(!orig)return;let next=orig;if(T.compactLabels){for(const [re,label] of shortMap){if(re.test(orig)){next=label;break}}}b.textContent=next;b.title=orig});
+ const g=$id('hdq-guides-toggle');if(g)g.textContent=T.collapseGuides?'ⓘ Guides':'ⓘ Hide guides';
+}
+function logActivity(c,action,detail){if(!c)return;c.activity=Array.isArray(c.activity)?c.activity:[];c.activity.push({at:Date.now(),action:String(action||'Updated'),detail:String(detail||'')});if(c.activity.length>100)c.activity=c.activity.slice(-100);save()}
+function findJobForCandidate(c){return ALL.jobs.find(j=>(j.cands||[]).some(x=>String(x.id)===String(c.id)))||S}
+// Candidate stage changes and selected quick actions create persistent activity entries.
+const baseSetStatus=setStatus;
+setStatus=function(c,s){const before=c?.status;baseSetStatus(c,s);if(c&&before!==s)logActivity(c,'Stage changed',(before||'New')+' → '+s)};
+// Compact labels and decorations are applied after each existing renderer has finished.
+function decorateCandidateCards(){
+ qsa('#cands .cand').forEach(card=>{
+  if(card.dataset.hdqDecorated)return;card.dataset.hdqDecorated='1';
+  const name=card.querySelector('.candidate-name');const id=card.querySelector('[data-viewcand]')?.dataset.viewcand||card.querySelector('[data-k]')?.dataset.k;
+  const c=S.cands.find(x=>String(x.id)===String(id));if(!c)return;
+  if(name){name.innerHTML=`<span class="hdq-emoji-token">${esc(c.emoji||'')}</span>${esc(c.name)}`;}
+  const actions=card.querySelector('.row:last-child')||card.lastElementChild;
+  if(actions){const menu=document.createElement('details');menu.className='hdq-qmenu';menu.innerHTML=`<summary title="Quick actions">⋯</summary><div class="hdq-qmenu-panel"><button class="btn s" type="button" data-hdq-action="view" data-id="${esc(id)}">Open profile</button><button class="btn s" type="button" data-hdq-action="emoji-candidate" data-id="${esc(id)}">Set emoji</button><button class="btn s" type="button" data-hdq-action="followup" data-id="${esc(id)}">Set follow-up</button><select data-hdq-move="${esc(id)}"><option value="">Move to stage…</option>${ST.map(st=>`<option>${esc(st)}</option>`).join('')}</select><button class="btn s" type="button" data-hdq-action="timeline" data-id="${esc(id)}">Activity timeline</button></div>`;actions.appendChild(menu)}
+ });
+}
+function renderSavedViews(){
+ const host=$id('cands')?.querySelector('.card:first-child');if(!host||host.querySelector('.hdq-saved-views'))return;
+ const row=document.createElement('div');row.className='hdq-saved-views';
+ const views=Array.isArray(S.savedViews)?S.savedViews:[];
+ row.innerHTML=`<span class="sub">Views</span><select id="hdq-view-select"><option value="">Saved filters…</option>${views.map((v,i)=>`<option value="${i}">${esc(v.name||'View '+(i+1))}</option>`).join('')}</select><button class="btn s" type="button" data-hdq-action="save-view">Save view</button><button class="btn s" type="button" data-hdq-action="delete-view">Delete view</button>`;
+ host.appendChild(row);
+ row.querySelector('#hdq-view-select').onchange=e=>{const v=S.savedViews[Number(e.target.value)];if(!v)return;Object.assign(CF,{q:v.filters.q||'',st:v.filters.st||'',min:Number(v.filters.min)||0,sort:v.filters.sort||'score',src:v.filters.src||''});cands()};
+}
+function decorateJobs(){
+ qsa('#jobGrid .job-card').forEach(card=>{if(card.dataset.hdqJobDecorated)return;card.dataset.hdqJobDecorated='1';const id=card.dataset.jobCard,j=ALL.jobs.find(x=>String(x.id)===String(id));if(!j)return;const title=card.querySelector('.job-title');if(title){title.innerHTML=`<button class="hdq-emoji-btn" data-hdq-job-emoji="${esc(id)}" title="Set job emoji">${esc(j.emoji||'＋')}</button> ${esc(j.name||'Untitled role')}`}});
+}
+function decorateAll(){applyUxStyles();decorateCandidateCards();renderSavedViews();decorateJobs();refreshJobEmoji()}
+// Extend the original renderers rather than replacing their existing workflows.
+const baseCands=cands;cands=function(){const r=baseCands.apply(this,arguments);decorateAll();return r};
+const baseJobs=jobs;jobs=function(){const r=baseJobs.apply(this,arguments);decorateAll();return r};
+const baseBoard=board;board=function(){const r=baseBoard.apply(this,arguments);qsa('#t4 [data-col]').forEach(col=>{const stage=col.dataset.col,b=col.querySelector('b');if(b)b.textContent=(T.stageEmojis?.[stage]||'')+' '+stage});renderFollowupCalendar();decorateAll();return r};
+const baseSrcs=srcs;srcs=function(){const r=baseSrcs.apply(this,arguments);decorateAll();return r};
+const basePipe=pipe;pipe=function(){const r=basePipe.apply(this,arguments);decorateAll();return r};
+const baseStats=stats;stats=function(){const r=baseStats.apply(this,arguments);decorateAll();return r};
+const baseOpenJob=openJob;openJob=function(){const r=baseOpenJob.apply(this,arguments);decorateAll();return r};
+const baseDetail=openCandidateDetail;openCandidateDetail=function(id){const r=baseDetail.apply(this,arguments);const root=$id('candidateDetail'),panel=root?.querySelector('.detail-panel');if(panel&&!panel.querySelector('[data-hdq-detail-timeline]')){const b=document.createElement('button');b.className='btn s';b.type='button';b.dataset.hdqDetailTimeline=id;b.textContent='Activity timeline';panel.querySelector('.row')?.appendChild(b)}return r};
+// Global search covers all jobs without altering the current job's filter state.
+function renderGlobalSearch(q){const out=$id('hdq-search-results');if(!out)return;const term=q.trim().toLowerCase();if(!term){out.classList.add('hide');out.innerHTML='';return}const hits=[];ALL.jobs.forEach(j=>{if((j.name+' '+(j.client||'')).toLowerCase().includes(term))hits.push({kind:'job',job:j,label:(j.emoji?j.emoji+' ':'')+j.name,sub:'Recruitment project'});(j.cands||[]).forEach(c=>{const hay=[c.name,c.headline,c.company,c.location,c.note,(c.matched||[]).join(' '),(c.raw||'').slice(0,1200)].join(' ').toLowerCase();if(hay.includes(term))hits.push({kind:'candidate',job:j,c,label:(c.emoji?c.emoji+' ':'')+c.name,sub:(j.name||'Job')+' · '+(c.company||c.headline||c.status||'Candidate')})})});out.innerHTML=hits.slice(0,20).map((h,i)=>`<button class="hdq-search-hit" type="button" data-hdq-hit="${i}"><b>${esc(h.label)}</b><small>${esc(h.sub)}</small></button>`).join('')||'<div class="sub" style="padding:9px">No matches</div>';out.classList.remove('hide');out._hits=hits.slice(0,20)}
+const searchInput=$id('hdq-search-input'),searchOut=$id('hdq-search-results');
+if(searchInput){searchInput.oninput=()=>renderGlobalSearch(searchInput.value);searchInput.onfocus=()=>{if(searchInput.value)renderGlobalSearch(searchInput.value)};searchInput.onkeydown=e=>{if(e.key==='Escape')searchOut?.classList.add('hide');if(e.key==='Enter'){const first=searchOut?._hits?.[0];if(first)openSearchHit(first)}}}
+function openSearchHit(hit){if(!hit)return;searchOut?.classList.add('hide');searchInput.value='';openJob(hit.job,2);if(hit.kind==='candidate')setTimeout(()=>openCandidateDetail(hit.c.id),0)}
+// Reusable, accessible emoji picker with recents and a custom emoji field.
+const EMOJIS=['🌾','💼','👤','⭐','📌','🤝','📞','✉️','📅','✅','⚡','🌍','🚀','🏆','🧑‍💼','👨‍🌾','🌱','🚜','💧','🏭','📈','🎯','🔎','🧭','📝','📂','📄','📣','💬','🟢','🟡','🔴','🟣','🔵','🆕','⏳','🔥','💡','🛠️','🏢','🌐','🧠','📊','🎓','🧰','🧪','💰','🛡️','✨','❤️','⚙️','📍','🏁','🗂️','📬','🔔','🧾','🪴','🛰️','🧑‍🌾','👥','🧑‍💻','📦','🚚','📇','🪄'];
+function closeEmojiPicker(){qsa('.hdq-emoji-picker').forEach(x=>x.remove());HDQ.activeEmojiTarget=null}
+function openEmojiPicker(anchor,callback){closeEmojiPicker();const panel=document.createElement('div');panel.className='hdq-emoji-picker';const recent=(T.recentEmojis||[]).slice(0,12);panel.innerHTML=`<b>Choose emoji</b><div class="sub">Recent</div><div class="hdq-emoji-grid">${recent.map(e=>`<button type="button" data-emoji="${esc(e)}">${esc(e)}</button>`).join('')}</div><div class="sub">All emojis</div><div class="hdq-emoji-grid">${EMOJIS.map(e=>`<button type="button" data-emoji="${esc(e)}">${esc(e)}</button>`).join('')}</div><input id="hdq-custom-emoji" maxlength="8" placeholder="Or type/paste an emoji"><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn s" type="button" data-emoji-custom>Use emoji</button><button class="btn s" type="button" data-emoji-clear>Clear</button></div>`;document.body.appendChild(panel);const rect=anchor?.getBoundingClientRect()||{left:window.innerWidth/2,bottom:window.innerHeight/2};panel.style.left=Math.min(Math.max(8,rect.left),window.innerWidth-310)+'px';panel.style.top=Math.min(rect.bottom+6,window.innerHeight-310)+'px';panel._callback=callback;HDQ.activeEmojiTarget=panel;}
+function chooseEmoji(value){const e=String(value||'').trim();if(!HDQ.activeEmojiTarget)return;const panel=HDQ.activeEmojiTarget;const cb=panel._callback;if(e){T.recentEmojis=[e,...(T.recentEmojis||[]).filter(x=>x!==e)].slice(0,12);svT()}closeEmojiPicker();if(cb)cb(e)}
+document.addEventListener('click',e=>{
+ const emoji=e.target.closest('[data-emoji]');if(emoji){chooseEmoji(emoji.dataset.emoji);return}
+ if(e.target.closest('[data-emoji-custom]')){const v=$id('hdq-custom-emoji')?.value||'';if(v)chooseEmoji(v);else toast('Enter or paste an emoji first.');return}
+ if(e.target.closest('[data-emoji-clear]')){chooseEmoji('');return}
+ const hit=e.target.closest('[data-hdq-hit]');if(hit){const h=searchOut?._hits?.[Number(hit.dataset.hdqHit)];openSearchHit(h);return}
+ const navEmoji=e.target.closest('[data-hdq-nav-emoji]');if(navEmoji){const i=Number(navEmoji.dataset.hdqNavEmoji);openEmojiPicker(navEmoji,e=>{T.navEmojis=T.navEmojis||[];T.navEmojis[i]=e;svT();refreshNavEmojis();if(!$id('set').classList.contains('hide'))renderStudio()});return}
+ const stageEmoji=e.target.closest('[data-hdq-stage-emoji]');if(stageEmoji){const st=stageEmoji.dataset.hdqStageEmoji;openEmojiPicker(stageEmoji,e=>{T.stageEmojis=T.stageEmojis||{};T.stageEmojis[st]=e;svT();if(!$id('set').classList.contains('hide'))renderStudio();if(TAB===4)board();if(TAB===2)cands()});return}
+ const jobEmoji=e.target.closest('[data-hdq-job-emoji]');if(jobEmoji){const j=ALL.jobs.find(x=>String(x.id)===String(jobEmoji.dataset.hdqJobEmoji));if(j)openEmojiPicker(jobEmoji,e=>{j.emoji=e;save();jobs()});return}
+ const candEmoji=e.target.closest('[data-hdq-action="emoji-candidate"]');if(candEmoji){const c=S.cands.find(x=>String(x.id)===String(candEmoji.dataset.id));if(c)openEmojiPicker(candEmoji,e=>{c.emoji=e;logActivity(c,'Emoji updated',e||'Removed');cands()});return}
+ const currentEmoji=e.target.closest('#hdq-job-emoji');if(currentEmoji){openEmojiPicker(currentEmoji,e=>{S.emoji=e;logJobActivity('Job emoji updated',e||'Removed');refreshJobEmoji();save()});return}
+ const action=e.target.closest('[data-hdq-action]');if(action){const act=action.dataset.hdqAction,id=action.dataset.id,c=S.cands.find(x=>String(x.id)===String(id));if(act==='save-view'){saveCurrentView();return}if(act==='delete-view'){deleteCurrentView();return}if(!c)return;if(act==='view'){openCandidateDetail(id);return}if(act==='timeline'){showTimeline(c);return}if(act==='followup'){const v=prompt('Follow-up date (YYYY-MM-DD)',c.due||ymd(Date.now()));if(v===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Use YYYY-MM-DD.');return}c.due=v;c.ack=false;logActivity(c,'Follow-up scheduled',v);cands();return}}
+ const move=e.target.closest('[data-hdq-move]');if(move&&move.value){const c=S.cands.find(x=>String(x.id)===String(move.dataset.hdqMove));if(c){setStatus(c,move.value);save();cands();toast('Candidate moved to '+move.value)}return}
+ const timeline=e.target.closest('[data-hdq-detail-timeline]');if(timeline){const c=S.cands.find(x=>String(x.id)===String(timeline.dataset.hdqDetailTimeline));if(c)showTimeline(c);return}
+ if(!e.target.closest('.hdq-emoji-picker')&&!e.target.closest('[data-hdq-emoji]'))closeEmojiPicker();
+});
+function logJobActivity(action,detail){S.activity=Array.isArray(S.activity)?S.activity:[];S.activity.push({at:Date.now(),action,detail});save()}
+document.addEventListener('change',e=>{const move=e.target.closest('[data-hdq-move]');if(!move||!move.value)return;const c=S.cands.find(x=>String(x.id)===String(move.dataset.hdqMove));if(c){const next=move.value;setStatus(c,next);save();cands();toast('Candidate moved to '+next)}});
+function saveCurrentView(){const name=prompt('Name this saved candidate view','My candidate view');if(!name||!name.trim())return;S.savedViews=Array.isArray(S.savedViews)?S.savedViews:[];S.savedViews.push({name:name.trim(),filters:{q:CF.q||'',st:CF.st||'',min:Number(CF.min)||0,sort:CF.sort||T.sort||'score',src:CF.src||''}});save();cands();toast('View saved')}
+function deleteCurrentView(){const select=$id('hdq-view-select'),i=Number(select?.value);if(!select||!select.value||!S.savedViews?.[i]){toast('Choose a saved view first.');return}if(!confirm('Delete saved view "'+S.savedViews[i].name+'"?'))return;S.savedViews.splice(i,1);save();cands();toast('Saved view deleted')}
+function showTimeline(c){const j=findJobForCandidate(c),events=[];(c.activity||[]).forEach(a=>events.push({at:a.at,title:a.action,detail:a.detail}));(c.history||[]).forEach(h=>events.push({at:h.at,title:'Stage: '+h.from+' → '+h.to,detail:'Pipeline stage changed'}));Object.entries(c.ts||{}).forEach(([stage,at])=>{if(!(c.history||[]).some(h=>h.to===stage&&h.at===at))events.push({at,title:'Reached '+stage,detail:'Stage timestamp'})});if(c.due)events.push({at:Date.now(),title:'Follow-up due '+c.due,detail:'Current follow-up date'});events.sort((a,b)=>Number(b.at||0)-Number(a.at||0));const root=$id('hdq-timeline');root.innerHTML=`<div class="hdq-timeline-panel"><div class="row" style="justify-content:space-between"><div><div class="sub">ACTIVITY · ${esc(j?.name||'Job')}</div><h2 style="margin:2px 0">${esc(c.emoji||'👤')} ${esc(c.name)}</h2></div><button class="btn s" type="button" data-hdq-close-timeline>Close ✕</button></div><div class="sub">${events.length} recorded event(s)</div>${events.length?events.map(e=>`<div class="hdq-timeline-item"><b>${esc(e.title)}</b><div class="sub">${new Date(Number(e.at)||Date.now()).toLocaleString()}</div><div>${esc(e.detail||'')}</div></div>`).join(''):'<p class="sub">No activity yet. Stage changes and quick actions will appear here.</p>'}</div>`;root.classList.remove('hide')}
+if(!$id('hdq-timeline')){const m=document.createElement('div');m.id='hdq-timeline';m.className='hdq-timeline hide';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-hdq-close-timeline]'))m.classList.add('hide')})}
+// Calendar added to the existing Board tab; dates are built in the browser's local timezone.
+function renderFollowupCalendar(){const root=$id('t4');if(!root)return;root.querySelector('.hdq-calendar')?.remove();const year=HDQ.calendarMonth.getFullYear(),month=HDQ.calendarMonth.getMonth(),first=new Date(year,month,1),start=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();const events=ALL.jobs.flatMap(j=>(j.cands||[]).filter(c=>c.due).map(c=>({c,j,due:c.due})));const byDate={};events.forEach(e=>(byDate[e.due]||(byDate[e.due]=[])).push(e));const today=ymd(Date.now());let cells='';for(let i=0;i<42;i++){let day,dt,muted=false;if(i<start){day=prevDays-start+i+1;dt=ymd(new Date(year,month-1,day));muted=true}else if(i>=start+days){day=i-(start+days)+1;dt=ymd(new Date(year,month+1,day));muted=true}else{day=i-start+1;dt=ymd(new Date(year,month,day))}const list=byDate[dt]||[];cells+=`<div class="hdq-cal-day ${muted?'muted':''} ${dt===today?'today':''}"><b>${day}</b>${list.slice(0,2).map(x=>`<button class="hdq-cal-event" type="button" data-hdq-cal-candidate="${esc(x.c.id)}" data-hdq-cal-job="${esc(x.j.id)}">${esc((x.c.emoji||'')+' '+x.c.name)}</button>`).join('')}${list.length>2?`<span class="sub">+${list.length-2}</span>`:''}</div>`}const card=document.createElement('div');card.className='card hdq-calendar';card.innerHTML=`<div class="row" style="justify-content:space-between"><div><h3 style="margin:0">📅 Follow-up calendar</h3><div class="sub">${events.length} scheduled follow-up(s) across all jobs</div></div><div class="row"><button class="btn s" type="button" data-hdq-month="-1">‹</button><b>${HDQ.calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="btn s" type="button" data-hdq-month="1">›</button></div></div><div class="hdq-cal-grid" style="margin-top:8px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b class="sub" style="text-align:center">${d}</b>`).join('')}${cells}</div><div class="sub" style="margin-top:6px">Select a candidate on a date to open their profile.</div>`;root.prepend(card);}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-hdq-month]');if(m){HDQ.calendarMonth.setMonth(HDQ.calendarMonth.getMonth()+Number(m.dataset.hdqMonth));renderFollowupCalendar()}const ev=e.target.closest('[data-hdq-cal-candidate]');if(ev){const j=ALL.jobs.find(x=>String(x.id)===String(ev.dataset.hdqCalJob)),c=j?.cands.find(x=>String(x.id)===String(ev.dataset.hdqCalCandidate));if(j&&c){openJob(j,2);setTimeout(()=>openCandidateDetail(c.id),0)}}});
+// Studio custom sections are rendered into the existing Settings panel.
+SEC.Emojis=[];SEC.Modules=[];SEC.Presets=[];
+const baseRenderStudio=renderStudio;
+function studioExtra(){const set=$id('set'),anchor=set?.querySelector('.stabs');if(!anchor)return;let html='';
+ if(SECT==='Emojis'){
+  html=`<div class="card"><h3>Navigation icons</h3><div class="row" style="flex-wrap:wrap">${tabs.map((t,i)=>`<label class="fld" style="min-width:130px;flex:1"><span class="sub">${esc(t)}</span><button class="hdq-emoji-btn" data-hdq-nav-emoji="${i}" type="button">${esc(T.navEmojis?.[i]||'＋')} Choose icon</button></label>`).join('')}</div></div><div class="card"><h3>Pipeline stage icons</h3>${ST.map(st=>`<div class="row" style="justify-content:space-between;padding:5px 0"><b>${esc(st)}</b><button class="hdq-emoji-btn" type="button" data-hdq-stage-emoji="${esc(st)}">${esc(T.stageEmojis?.[st]||'＋')} Choose</button></div>`).join('')}<p class="sub">Job and candidate emojis can be changed from their cards using the small emoji button or the candidate quick menu.</p></div>`;
+ }else if(SECT==='Modules'){
+  html=`<div class="card"><h3>Show / hide workspace modules</h3><p class="sub">Hidden modules are removed from the navigation and page. You can restore them here at any time.</p><div class="hdq-module-controls">${HDQ.modules.map(([i,label])=>`<label><input type="checkbox" data-hdq-module="${i}" ${!(T.hiddenModules||[]).includes(i)?'checked':''} ${i==='0'?'disabled':''}><span>${esc(label)}</span></label>`).join('')}</div><p class="sub">JD is kept available as the primary entry point. Studio remains available from the header.</p></div>`;
+ }else if(SECT==='Presets'){
+  const custom=T.workspacePresets||[];html=`<div class="card"><h3>Quick workspace presets</h3><div class="hdq-preset-grid">${Object.entries(HDQ.presets).map(([name,settings])=>`<button type="button" class="hdq-preset" data-hdq-preset="${esc(name)}"><b>${name}</b><small>${name==='Sourcing'?'Fast search and compact sourcing cards':name==='Screening'?'Detailed candidate evaluation':name==='Client review'?'Shortlists and client presentation':'Calendar and pending actions'}</small></button>`).join('')}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h3>My presets</h3><button class="btn s" type="button" data-hdq-preset-save>Save current setup</button></div>${custom.length?custom.map((p,i)=>`<div class="row" style="margin:6px 0"><b style="flex:1">${esc(p.name)}</b><button class="btn s" data-hdq-preset-custom="${i}">Apply</button><button class="btn s" data-hdq-preset-delete="${i}">Delete</button></div>`).join(''):'<p class="sub">No personal presets saved yet.</p>'}</div>`;
+ }
+ if(SECT==='Components'){
+  const labels=[['jd','JD'],['sourcing','Sourcing'],['candidates','Candidates'],['pipeline','Pipeline'],['board','Board'],['stats','Stats'],['dashboard','Dashboard']];
+  html+=`<div class="card"><h3>Section transparency</h3><div class="hdq-opacity-grid">${labels.map(([k,l])=>`<label><b>${l}</b><input type="range" min="20" max="100" step="5" value="${Math.round((T.sectionOpacity?.[k]??.82)*100)}" data-hdq-opacity="${k}"><span class="sub" data-hdq-opacity-label="${k}">${Math.round((T.sectionOpacity?.[k]??.82)*100)}%</span></label>`).join('')}</div></div>`;
+ }
+ anchor.insertAdjacentHTML('afterend',html);
+}
+renderStudio=function(){baseRenderStudio();studioExtra();applyUxStyles()};
+// Add new sections in a clear order after the original tabs.
+// Studio controls are handled before the original catch-all click handler.
+const setEl=$id('set'),baseStudioClick=setEl.onclick;
+setEl.onclick=function(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hdqAction){if(d.hdqAction==='close-emoji')closeEmojiPicker();return}
+ if(d.hdqPreset){applyWorkspacePreset(d.hdqPreset);return}
+ if(d.hdqPresetSave!==undefined){saveWorkspacePreset();return}
+ if(d.hdqPresetCustom!==undefined){applyCustomPreset(Number(d.hdqPresetCustom));return}
+ if(d.hdqPresetDelete!==undefined){deleteCustomPreset(Number(d.hdqPresetDelete));return}
+ if(d.hdqNavEmoji!==undefined||d.hdqStageEmoji!==undefined){return}
+ if(d.sec){baseStudioClick.call(this,e);return}
+ baseStudioClick.call(this,e);
+};
+setEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.hdqModule!==undefined){const i=String(t.dataset.hdqModule),h=new Set((T.hiddenModules||[]).map(String));if(t.checked)h.delete(i);else h.add(i);T.hiddenModules=[...h];svT();applyUxStyles();if(!$id('set').classList.contains('hide'))renderStudio();return}if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%';return}});
+setEl.addEventListener('input',e=>{const t=e.target;if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%'}});
+function applyWorkspacePreset(name){const settings=HDQ.presets[name];if(!settings)return;Object.assign(T,settings);applyT();applyUxStyles();svT();if(!$id('set').classList.contains('hide'))renderStudio();go(Number(settings.tab));toast(name+' workspace applied')}
+function saveWorkspacePreset(){const name=prompt('Name this workspace preset','My workspace');if(!name||!name.trim())return;const keys=['density','candidateCardLayout','collapseGuides','showDetails','showMatch','compactLabels','formGap','tableGap'];const settings={};keys.forEach(k=>settings[k]=T[k]);settings.tab=TAB;T.workspacePresets=T.workspacePresets||[];T.workspacePresets.push({name:name.trim(),settings});svT();renderStudio();toast('Workspace preset saved')}
+function applyCustomPreset(i){const p=T.workspacePresets?.[i];if(!p)return;Object.assign(T,p.settings||{});applyT();applyUxStyles();svT();renderStudio();if(T.tab&&T.tab!=='auto')go(Number(T.tab));toast('Workspace preset applied')}
+function deleteCustomPreset(i){if(!T.workspacePresets?.[i])return;if(!confirm('Delete this workspace preset?'))return;T.workspacePresets.splice(i,1);svT();renderStudio()}
+// User actions in dynamically-rendered candidate/job cards.
+// Add the compact guide toggle and apply custom settings immediately.
+if($id('hdq-guides-toggle'))$id('hdq-guides-toggle').onclick=()=>{T.collapseGuides=!T.collapseGuides;svT();applyUxStyles()};
+// Attach section opacity and nav emoji entries to Studio after every open.
+const oldOpenS=openS;openS=function(v){const r=oldOpenS(v);if(v){refreshNavEmojis();refreshJobEmoji()}return r};
+// Job emoji button in the header; candidate/job data are persisted under the existing hd1 key.
+// Candidate card decorations are rerun after the existing tab navigation function.
+const oldGo=go;go=function(i){const r=oldGo(i);applyUxStyles();if(i===2)decorateAll();if(i===4)renderFollowupCalendar();return r};
+// Job selector updates retain emoji-prefixed names and the same IDs.
+const oldJsel=jsel;jsel=function(){const r=oldJsel();refreshJobEmoji();return r};
+// Re-apply after startup render (without changing either storage key).
+applyT();applyUxStyles();refreshNavEmojis();refreshJobEmoji();
+})();
+
+</script>
+</body></html>
