@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headhunter Desk · Recruitment Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.09-plain-chatgpt-assessment-1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.09-smart-score-import-2">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
@@ -336,8 +336,8 @@ function beginHandoff(type,title,instructions,input,exampleData,meta={}){
 function renderHandoff(prompt,title){
  const root=$("aiHandoff");
  const normalText=pendingAI?.type==="candidate_scoring"||pendingAI?.type==="jd_requirements";
- const importHint= pendingAI?.type==="candidate_scoring" ? "Paste ChatGPT’s readable assessment. Headings and bullets are enough — no JSON, code block or special formatting." : pendingAI?.type==="jd_requirements" ? "Paste ChatGPT’s normal text answer using the requested headings. JSON is also accepted." : "Paste ChatGPT’s answer below. JSON is accepted for this workflow.";
- const importPlaceholder=pendingAI?.type==="candidate_scoring" ? "Paste the candidate assessment here — normal ChatGPT text is fine…" : "Paste ChatGPT’s answer here…";
+ const importHint= pendingAI?.type==="candidate_scoring" ? "Paste ChatGPT’s answer as-is. Plain text, headings, bullets, Markdown or JSON all work. Scores such as 82%, 82/100 or 8.2/10 are recognised." : pendingAI?.type==="jd_requirements" ? "Paste ChatGPT’s normal text answer using the requested headings. JSON is also accepted." : "Paste ChatGPT’s answer below. JSON is accepted for this workflow.";
+ const importPlaceholder=pendingAI?.type==="candidate_scoring" ? "Paste the full ChatGPT answer here — text, bullets, Markdown or JSON…" : "Paste ChatGPT’s answer here…";
  root.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="font-size:18px;margin:0">${esc(title||"ChatGPT handoff")}</h3><div class="ai-hint">Copy the prompt into ChatGPT. Paste its answer below and import it into this job.</div></div><button class="btn s" id="aiClose">Close ✕</button></div>
  <div class="row" style="margin:10px 0"><button class="btn" id="aiCopy">Copy ChatGPT Prompt</button><button class="btn s" id="aiOpen">Open ChatGPT ↗</button><span class="ind">No API key or separate API billing</span></div>
  <label class="sub" for="aiPrompt">Prompt to send to ChatGPT</label><textarea id="aiPrompt" spellcheck="false">${esc(prompt)}</textarea>
@@ -348,6 +348,12 @@ function renderHandoff(prompt,title){
  $("aiCopy").onclick=()=>copy($("aiPrompt").value);
  $("aiOpen").onclick=()=>{const w=window.open("https://chatgpt.com/","_blank");if(!w)toast("Pop-up blocked. Open chatgpt.com in a new tab, then paste the copied prompt.");else w.opener=null};
  $("aiClear").onclick=()=>{$("aiResult").value="";$("aiImportMsg").textContent=""};
+ if(pendingAI?.type==="candidate_scoring")$("aiResult").oninput=()=>{
+  const value=$("aiResult").value.trim();if(!value){$("aiImportMsg").textContent="";return}
+  try{const data=readAIResponse();const list=Array.isArray(data)?data:[];const labels=list.map(x=>(x.name||"Candidate")+" · "+Number(x.score)+"%");$("aiImportMsg").style.color="var(--ok)";$("aiImportMsg").textContent="Recognised "+list.length+" candidate assessment(s): "+labels.join("; ")+". Ready to import."}
+  catch(err){$("aiImportMsg").style.color="var(--mu)";$("aiImportMsg").textContent="Paste the complete assessment. The importer will detect candidate names and fit scores automatically; no JSON formatting is required."}
+ };
+
  $("aiImport").onclick=importChatGPTResults;
 }
 function decodePastedText(value){
@@ -390,12 +396,85 @@ function parsePlainJdRequirements(raw){
  if(!sections.titles.length&&!sections.must.length)throw new Error("I couldn't identify the sections. Please paste the answer with headings: Job titles / synonyms, Must-have requirements, Nice-to-have requirements, Location, and Seniority / experience.");
  return sections;
 }
+function normalizeCandidateAssessmentText(raw){
+ let text=decodePastedText(raw).replace(/\u00a0/g," ").replace(/\r/g,"");
+ // Some browser/extension copy paths paste the visible response as escaped string content.
+ for(let i=0;i<3;i++){
+  const prior=text;
+  text=text.replace(/\\r\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\t/g," ");
+  text=text.replace(/\\(["'\/])/g,"$1");
+  text=text.replace(/\\(?=\s*(?:\n|$))/g,"");
+  text=text.replace(/&amp;(#(?:x[0-9a-f]+|[0-9]+);)/gi,"&$1");
+  text=text.replace(/&#x20;|&#32;|&nbsp;/gi," ");
+  if(text===prior)break;
+ }
+ text=text.replace(/^```(?:json|text|markdown)?\s*/i,"").replace(/\s*```$/i,"").replace(/^\s*<escape>\s*/i,"").replace(/\s*<\/escape>\s*$/i,"").trim();
+ if((text.startsWith('"')&&text.endsWith('"'))||(text.startsWith("'")&&text.endsWith("'")))text=text.slice(1,-1);
+ return text.trim();
+}
+function assessmentLine(line){
+ return String(line||"").trim()
+  .replace(/^\s*(?:[-*•▪◦]+|\d+[.)])\s*/,"")
+  .replace(/^#{1,5}\s*/,"")
+  .replace(/^\*\*(.*?)\*\*\s*$/, "$1")
+  .replace(/^__(.*?)__\s*$/, "$1")
+  .replace(/\*\*/g,"").replace(/__/g,"")
+  .replace(/^\|\s*|\s*\|$/g,"")
+  .trim();
+}
+function extractCandidateFitScore(block){
+ const lines=String(block||"").split("\n").map(assessmentLine).filter(Boolean);
+ const parseValue=(value,suffix)=>{
+  const n=Number(value);if(!Number.isFinite(n))return NaN;
+  const unit=String(suffix||"").replace(/\s+/g,"").toLowerCase();
+  const score=(unit==="/10"||unit==="outof10")?n*10:(unit==="/5"||unit==="outof5")?n*20:n;
+  return score>=0&&score<=100?Math.round(score*10)/10:NaN;
+ };
+ const patterns=[
+  /^(?:fit(?:\s+assessment)?|match|suitability|fitability|overall\s+fit|overall\s+match|overall\s+suitability)\s*(?:score|rating)?\s*(?:\([^)]*\))?\s*[:=–—-]\s*(?:strong\s*\([^)]*\)\s*)?(\d{1,3}(?:\.\d+)?)\s*(%|\/\s*100|\/\s*10|\/\s*5|out\s+of\s+100|out\s+of\s+10|out\s+of\s+5|points?)?(?=$|[\s|,;.)])/i,
+  /^(?:score|rating|overall\s+score)\s*(?:of\s*)?(?:\([^)]*\))?\s*[:=–—-]?\s*(\d{1,3}(?:\.\d+)?)\s*(%|\/\s*100|\/\s*10|\/\s*5|out\s+of\s+100|out\s+of\s+10|out\s+of\s+5|points?)?(?=$|[\s|,;.)])/i,
+  /^(?:fit(?:\s+assessment)?|match|suitability|fitability|overall\s+fit|overall\s+match)[^\n]{0,45}?\b(\d{1,3}(?:\.\d+)?)\s*(%|\/\s*100|\/\s*10|\/\s*5|out\s+of\s+100|out\s+of\s+10|out\s+of\s+5|points?)(?=$|[\s|,;.)])/i,
+  /^(\d{1,3}(?:\.\d+)?)\s*(%|\/\s*100|out\s+of\s+100)\s*(?:fit|match|suitability)\b/i
+ ];
+ for(const line of lines){
+  for(const re of patterns){const m=line.match(re);if(m){const n=parseValue(m[1],m[2]);if(Number.isFinite(n))return {score:n,line,source:"labelled score"}}}
+  // Markdown table rows: | Fit score | 82% | or | Overall fit | 8.2/10 |.
+  if(/fit|match|suitability|score|rating/i.test(line)){
+   const m=line.match(/\b(100|\d{1,2}(?:\.\d+)?)\s*(%|\/\s*100|\/\s*10|\/\s*5|out\s+of\s+100|out\s+of\s+10|out\s+of\s+5|points?)(?=$|[\s|,;.)])/i);
+   if(m){const n=parseValue(m[1],m[2]);if(Number.isFinite(n))return {score:n,line,source:"score in assessment line"}}
+  }
+ }
+ // Allow explicit numeric fields from partially escaped/line-broken JSON.
+ const jsonMatch=String(block||"").match(/["']?(?:fitScore|matchScore|suitabilityScore|score|fit_score|match_score)["']?\s*[:=]\s*["']?(\d{1,3}(?:\.\d+)?)["']?/i);
+ if(jsonMatch){const n=parseValue(jsonMatch[1],"");if(Number.isFinite(n))return {score:n,line:jsonMatch[0],source:"score field"}}
+ // A score can appear as a standalone 82/100 line directly under a Score heading.
+ for(let i=0;i<lines.length;i++)if(/^(?:fit\s+)?(?:score|rating)\s*[:：]?$/i.test(lines[i])){
+  const m=(lines[i+1]||"").match(/^(\d{1,3}(?:\.\d+)?)\s*(%|\/\s*100|\/\s*10|\/\s*5|out\s+of\s+100|out\s+of\s+10|out\s+of\s+5|points?)?$/i);
+  if(m){const n=parseValue(m[1],m[2]);if(Number.isFinite(n))return {score:n,line:lines[i]+" "+m[0],source:"score on next line"}}
+ }
+ return {score:NaN,line:"",source:"not found"};
+}
+function coerceCandidateScoringObject(value,p){
+ let data=Array.isArray(value)?value:(value&&Array.isArray(value.data)?value.data:(value&&Array.isArray(value.candidates)?value.candidates:(value&&typeof value==="object"?[value]:[])));
+ if(!data.length)return null;
+ return data.map((x,i)=>{
+  if(!x||typeof x!=="object")return x;
+  const scoreRaw=x.score??x.fitScore??x.matchScore??x.suitabilityScore??x.fit_score??x.match_score??x.percentage;
+  let n=Number(scoreRaw);if(!Number.isFinite(n)&&scoreRaw!=null)n=extractCandidateFitScore("Fit score: "+String(scoreRaw)).score;
+  const candidateId=x.candidateId??x.candidate_id??x.id??(p.mode==="existing"&&p.candidateIds?.length===1?p.candidateIds[0]:undefined);
+  const name=String(x.name??x.candidateName??x.candidate_name??"").trim();
+  const list=(...keys)=>{for(const k of keys)if(Array.isArray(x[k]))return x[k].filter(v=>typeof v==="string"&&v.trim());return []};
+  const matched=list("matched","strengths","strongMatches","keyStrengths","directEvidence");
+  const missing=list("missing","gaps","notEvidenced","missingRequirements");
+  return {candidateId,name:name||undefined,index:i,profileNo:Number.isInteger(x.profileNumber)?x.profileNumber:(Number.isInteger(x.sourceIndex)?x.sourceIndex+1:""),sourceIndex:Number.isInteger(x.sourceIndex)?x.sourceIndex:(Number.isInteger(x.profileNumber)?x.profileNumber-1:undefined),headline:String(x.headline??x.title??""),company:String(x.company??x.employer??""),url:String(x.url??x.profileUrl??""),score:n,years:x.years??null,location:String(x.location??""),matched:matched.length?matched:["See imported assessment"],missing:missing.length?missing:["No separate gaps itemized; verify during screening"],transferable:String(Array.isArray(x.transferableEvidence??x.transferable)?(x.transferableEvidence??x.transferable).join("; "):(x.transferableEvidence??x.transferable??"")).split(/\s*;\s*/).filter(Boolean),evidenceConfidence:String(x.evidenceConfidence??x.confidence??"Medium"),concerns:list("concerns","pointsToVerify","risks"),why:String(x.why??x.overallAssessment??x.assessment??x.summary??""),summary:String(x.summary??x.overallAssessment??x.assessment??x.why??"")};
+ });
+}
 function splitAssessmentBlocks(text){
  const lines=String(text||"").replace(/\r/g,"").split("\n");
  const idStarts=[],profileStarts=[],headingStarts=[];
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();
-  if(/^(?:#{1,5}\s*)?candidate\s+id\s*:\s*\S/i.test(line))idStarts.push(i);
+  if(/^(?:#{1,5}\s*)?(?:candidate\s+id|candidateId|candidate_id)\s*[:=]\s*\S/i.test(assessmentLine(line).replace(/["']/g,"")))idStarts.push(i);
   if(/^(?:#{1,5}\s*)?profile\s+number\s*:\s*\d+/i.test(line))profileStarts.push(i);
   if(/^(?:#{1,5}\s*)?(?:candidate\s*(?:assessment\s*)?(?:\d+|#\s*\d+)?\s*[:—–-]\s*\S|profile\s*#?\s*\d+\s*[:—–-]?\s*\S)/i.test(line))headingStarts.push(i);
  }
@@ -408,50 +487,80 @@ function splitAssessmentBlocks(text){
  return out;
 }
 function readLabelValue(block,labels){
- const pattern=new RegExp("^(?:#{1,5}\\s*)?(?:"+labels.join("|")+")\\s*[:–—-]\\s*(.*)$","i");
- for(const line of block.split("\n")){const m=line.trim().match(pattern);if(m&&m[1].trim())return m[1].trim().replace(/^\*\*(.*)\*\*$/,"$1")}
+ const pattern=new RegExp("^(?:#{1,5}\\s*)?(?:\\*\\*)?(?:\\\"|')?(?:"+labels.join("|")+ ")(?:\\\"|')?(?:\\*\\*)?\\s*(?:\\([^)]*\\))?\\s*[:=：–—-]\\s*(.*)$","i");
+ const labelOnly=new RegExp("^(?:"+labels.join("|")+")$","i");
+ for(const raw of String(block||"").split("\n")){
+  const line=assessmentLine(raw),cells=line.split("|").map(x=>x.trim()).filter(Boolean);
+  if(cells.length>=2&&labelOnly.test(cells[0]))return cells.slice(1).join(" | ").replace(/^['\"]|['\"]$/g,"").replace(/,\s*$/g,"").trim();
+  const m=line.match(pattern);
+  if(m&&m[1].trim())return m[1].trim().replace(/^['\"]|['\"]$/g,"").replace(/,\s*$/g,"").replace(/^\*\*(.*)\*\*$/,"$1");
+ }
  return "";
 }
 function readListSection(block,labels){
- const lines=block.split("\n"),head=new RegExp("^(?:#{1,5}\\s*)?(?:"+labels.join("|")+")\\s*[:–—-]?\\s*(.*)$","i");
- const stop=/^(?:#{1,5}\s*)?(?:candidate(?:\s+id|\s+name)?|profile\s*(?:number|#)?|fit\s+score|match\s+score|overall\s+fit|current\s+title|headline|company|relevant\s+experience|location|overall\s+assessment|summary|strong\s+matches|key\s+strengths|matched\s+requirements|direct\s+evidence|transferable\s+experience|transferable\s+skills|gaps?(?:\s*\/?\s*not\s+evidenced)?|not\s+evidenced|missing\s+requirements|evidence\s+confidence|points\s+to\s+verify|concerns|recommendation|years?\s+of\s+experience)\s*[:–—-]/i;
+ const lines=String(block||"").split("\n"),head=new RegExp("^(?:#{1,5}\\s*)?(?:\\*\\*)?(?:"+labels.join("|")+ ")(?:\\*\\*)?\\s*[:=：–—-]?\\s*(.*)$","i");
+ const labelOnly=new RegExp("^(?:"+labels.join("|")+")$","i");
+ const stop=/^(?:(?:#{1,5})\s*)?(?:\*\*)?(?:candidate(?:\s+id|\s+name)?|profile\s*(?:number|#)?|fit\s+score|match\s+score|overall\s+fit|current\s+title|headline|company|relevant\s+experience|location|overall\s+assessment|summary|strong\s+matches|key\s+strengths|matched\s+requirements|direct\s+evidence|transferable\s+experience|transferable\s+skills|gaps?(?:\s*\/?\s*not\s+evidenced)?|not\s+evidenced|missing\s+requirements|evidence\s+confidence|points\s+to\s+verify|concerns|recommendation|years?\s+of\s+experience)\*?\*?\s*[:=：–—-]/i;
  for(let i=0;i<lines.length;i++){
-  const m=lines[i].trim().match(head);if(!m)continue;
-  const out=[];if(m[1].trim())out.push(m[1].trim());
-  for(let j=i+1;j<lines.length;j++){const line=lines[j].trim();if(stop.test(line))break;if(!line){if(out.length)break;continue}if(/^---+$/.test(line))break;out.push(line.replace(/^\s*(?:[-*•▪◦]+|\d+[.)])\s*/,"").replace(/^\*\*(.*?)\*\*$/,"$1").trim())}
+  const normalized=assessmentLine(lines[i]),cells=normalized.split("|").map(x=>x.trim()).filter(Boolean);
+  const tableHead=cells.length>=2&&labelOnly.test(cells[0]);
+  const m=normalized.match(head);if(!m&&!tableHead)continue;
+  const out=[];if(tableHead)out.push(cells.slice(1).join(" | "));else if(m[1].trim())out.push(m[1].trim());
+  for(let j=i+1;j<lines.length;j++){const line=assessmentLine(lines[j]);if(stop.test(line))break;if(!line){if(out.length)break;continue}if(/^---+$/.test(line))break;out.push(line.replace(/^\|\s*|\s*\|$/g,"").trim())}
   return out.filter(Boolean).map(x=>x.replace(/\s+/g," "));
  }
  return [];
 }
 function parsePlainCandidateScoring(raw,p){
- const text=decodePastedText(raw).replace(/\u00a0/g," ").replace(/\r/g,"").replace(/^```(?:text|markdown)?\s*/i,"").replace(/\s*```$/i,"").trim();
+ const text=normalizeCandidateAssessmentText(raw);
  if(!text)throw new Error("Paste ChatGPT’s candidate assessment first.");
+ // If ChatGPT produced a JSON array/object rather than readable prose, accept that too.
+ try{
+  const parsedJson=JSON.parse(text);
+  const coerced=coerceCandidateScoringObject(parsedJson,p);
+  if(coerced&&coerced.length)return importCandidateScoreItems(coerced,p);
+ }catch(e){/* Continue with readable-text parsing. */}
  const blocks=splitAssessmentBlocks(text);
  const parsed=blocks.map((block,index)=>{
-  const id=readLabelValue(block,["candidate\\s*id","record\\s*id"]);
+  const id=readLabelValue(block,["candidate\\s*id","record\\s*id","candidateid"]);
   const profileNo=readLabelValue(block,["profile\\s*(?:number|#)","source\\s*index","profile\\s*index"]);
-  const heading=block.split("\n").map(x=>x.trim()).find(x=>/^(?:#{1,5}\s*)?(?:candidate|profile)\b/i.test(x))||"";
-  let name=readLabelValue(block,["candidate\\s*name","name"]);
-  if(!name&&heading)name=heading.replace(/^#{1,5}\s*/,"").replace(/^candidate(?:\s+assessment)?\s*(?:\d+|#\s*\d+)?\s*[:—–-]?\s*/i,"").replace(/^profile\s*#?\s*\d+\s*[:—–-]?\s*/i,"").trim();
-  name=name.replace(/^\*\*(.*)\*\*$/,"$1").trim();
-  const scoreLine=readLabelValue(block,["fit\\s*score","match\\s*score","suitability\\s*score","overall\\s*fit","fitability","score"]);
-  const scoreMatch=scoreLine.match(/(?:^|[^\d])(100|\d{1,2})(?:\s*%|\s*\/\s*100|\s+out\s+of\s+100)?(?:\b|$)/i)||block.match(/(?:fit|match|suitability)\s*(?:score|rating)?\s*[:–—-]?\s*(100|\d{1,2})\s*(?:%|\/\s*100|out of 100)/i);
-  const score=scoreMatch?Number(scoreMatch[1]):NaN;
-  const matched=readListSection(block,["strong\\s+matches","key\\s+strengths","matched\\s+requirements","strengths","direct\\s+evidence","direct\\s+matches"]);
-  const transferable=readListSection(block,["transferable\\s+experience","transferable\\s+skills","industry\\s+transferability"]);
-  const missing=readListSection(block,["gaps?\\s*\\/?\\s*not\\s+evidenced","gaps?","not\\s+evidenced","missing\\s+requirements","areas?\\s+to\\s+verify"]);
-  const concerns=readListSection(block,["points?\\s+to\\s+verify","concerns?","risks?","potential\\s+concerns"]);
-  const summary=readLabelValue(block,["overall\\s+assessment","assessment\\s+summary","fit\\s+summary","summary","recommendation"]);
-  const why=summary||block.split("\n").filter(x=>x.trim()&&!/^(?:candidate|profile|fit score|match score|strong matches|transferable experience|gaps|evidence confidence|points to verify)/i.test(x.trim())).slice(0,5).join(" ").replace(/\s+/g," ").slice(0,1800);
+  const heading=block.split("\n").map(x=>assessmentLine(x)).find(x=>/^(?:candidate|profile)\b/i.test(x))||"";
+  let name=readLabelValue(block,["candidate\\s*name","candidateName","name"]);
+  if(!name){const row=block.split("\n").map(assessmentLine).find(x=>/^candidate\s*\|/i.test(x));if(row)name=row.split("|").slice(1).join("|").trim()}
+  if(!name&&heading)name=heading.replace(/^candidate(?:\s+assessment)?\s*(?:\d+|#\s*\d+)?\s*[:—–-]?\s*/i,"").replace(/^profile\s*#?\s*\d+\s*[:—–-]?\s*/i,"").trim();
+  name=String(name||"").replace(/^\\*\\*(.*)\\*\\*$/,"$1").replace(/\*\*$/g,"").trim();
+  const scoreInfo=extractCandidateFitScore(block);
+  const matched=readListSection(block,["strong\\s+matches","key\\s+strengths","matched\\s+requirements","strengths","direct\\s+evidence","direct\\s+matches","relevant\\s+strengths"]);
+  const transferable=readListSection(block,["transferable\\s+experience","transferable\\s+skills","industry\\s+transferability","transferability"]);
+  const missing=readListSection(block,["gaps?\\s*\\/?\\s*not\\s+evidenced","gaps?","not\\s+evidenced","missing\\s+requirements","areas?\\s+to\\s+verify","development\\s+areas"]);
+  const concerns=readListSection(block,["points?\\s+to\\s+verify","concerns?","risks?","potential\\s+concerns","verification\\s+points"]);
+  const summary=readLabelValue(block,["overall\\s+assessment","assessment\\s+summary","fit\\s+summary","summary","recommendation","overall\\s+fit"]);
+  const why=summary||block.split("\n").map(assessmentLine).filter(x=>x&&!/^(?:candidate|profile|fit score|match score|strong matches|transferable experience|gaps|evidence confidence|points to verify)/i.test(x)).slice(0,5).join(" ").replace(/\s+/g," ").slice(0,1800);
   const evidenceConfidence=readLabelValue(block,["evidence\\s+confidence","confidence"]);
   const headline=readLabelValue(block,["current\\s+title","headline","title"]);
   const company=readLabelValue(block,["company","current\\s+company","employer"]);
   const yearsLine=readLabelValue(block,["relevant\\s+experience","years?\\s+of\\s+experience","experience"]);
   const yearsMatch=yearsLine.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)/i);
   const location=readLabelValue(block,["location","based\\s+in"]);
-  return {block,index,candidateId:id,profileNo,name,score,matched,transferable,missing,concerns,summary:why,why,evidenceConfidence,headline,company,years:yearsMatch?Number(yearsMatch[1]):null,location};
+  return {block,index,candidateId:id,profileNo,name,score:scoreInfo.score,scoreLine:scoreInfo.line,matched,transferable,missing,concerns,summary:why,why,evidenceConfidence,headline,company,years:yearsMatch?Number(yearsMatch[1]):null,location};
  });
- if(!parsed.length)throw new Error("No candidate assessment section was found. Paste ChatGPT’s readable candidate assessment with a Candidate name and Fit score for each profile.");
+ if(!parsed.length)throw new Error("No candidate assessment section was found. Paste the candidate’s name and assessment, or use one section per candidate.");
+ const prepared=parsed.map((x,i)=>{
+  let id=x.candidateId;
+  if(!id&&p.mode==="existing"&&p.candidateIds?.length===1)id=String(p.candidateIds[0]);
+  if(!x.name&&p.mode==="existing"&&p.candidateIds?.length===1){const c=S.cands.find(y=>String(y.id)===String(p.candidateIds[0]));if(c)x.name=c.name}
+  return {...x,candidateId:id};
+ });
+ const scoreMissing=prepared.filter(x=>!Number.isFinite(x.score));
+ if(scoreMissing.length){
+  const sample=scoreMissing[0];
+  const label=sample.name||(p.mode==="existing"&&p.candidateIds?.length===1?(S.cands.find(c=>String(c.id)===String(p.candidateIds[0]))?.name||"candidate"):("candidate "+(sample.index+1)));
+  const nearby=sample.block.split("\n").map(assessmentLine).filter(x=>/fit|match|score|suitab|rating|\d+\s*%|\/\s*10/i.test(x)).slice(0,3).join(" | ");
+  throw new Error("Assessment text was read, but no numeric fit score was recognised for "+label+". Use a line like ‘Fit score: 82%’ or ‘Overall suitability: 8.2/10’."+(nearby?" Found: "+nearby.slice(0,240):""));
+ }
+ return importCandidateScoreItems(prepared,p);
+}
+function importCandidateScoreItems(parsed,p){
  let targets=[];
  if(p.mode==="existing"){
   const map=new Map(S.cands.map(c=>[String(c.id),c]));
@@ -463,13 +572,13 @@ function parsePlainCandidateScoring(raw,p){
   const used=new Set();
   parsed.forEach((x,i)=>{
    let c=x.candidateId?targets.find(y=>String(y.id)===String(x.candidateId)):null;
-   if(!c&&x.name)c=targets.find(y=>!used.has(String(y.id))&&y.name.toLowerCase().trim()===x.name.toLowerCase().trim());
+   if(!c&&x.name)c=targets.find(y=>!used.has(String(y.id))&&y.name.toLowerCase().trim()===String(x.name).toLowerCase().trim());
    if(!c&&targets.length===1&&parsed.length===1)c=targets[0];
    if(!c&&targets.length===parsed.length&&!x.candidateId&&!x.name)c=targets[i];
-   if(!c)throw new Error("Could not match candidate section "+(i+1)+" to a saved profile. Keep its Candidate ID line from the prompt, or include the candidate’s exact name.");
+   if(!c)throw new Error("Could not match candidate section "+(i+1)+" to a saved profile. Include the candidate’s exact name or Candidate ID.");
    if(used.has(String(c.id)))throw new Error("The response contains a duplicate assessment for "+c.name+".");used.add(String(c.id));
-   if(!Number.isFinite(x.score)||x.score<0||x.score>100)throw new Error("Could not find a fit score from 0–100 for "+(x.name||c.name)+". Add a line such as ‘Fit score: 82%’.");
-   result.push({candidateId:String(c.id),name:x.name||c.name,headline:x.headline||c.headline||"",company:x.company||c.company||"",score:x.score,years:x.years??c.years??null,location:x.location||c.location||"",matched:x.matched.length?x.matched:((c.matched||[]).length?c.matched:["No separate matches itemized; see overall assessment"]),missing:x.missing.length?x.missing:((c.missing||[]).length?c.missing:["No separate gaps itemized; verify during screening"]),transferableEvidence:x.transferable.join("; "),evidenceConfidence:x.evidenceConfidence||"Medium",concerns:x.concerns,why:x.why||x.summary||"Imported from readable ChatGPT assessment.",summary:x.summary||x.why||"Assessment imported from ChatGPT."});
+   if(!Number.isFinite(x.score)||x.score<0||x.score>100)throw new Error("The fit score for "+(x.name||c.name)+" must be between 0 and 100.");
+   result.push({candidateId:String(c.id),name:x.name||c.name,headline:x.headline||c.headline||"",company:x.company||c.company||"",score:x.score,years:x.years??c.years??null,location:x.location||c.location||"",matched:x.matched.length?x.matched:((c.matched||[]).length?c.matched:["See overall assessment"]),missing:x.missing.length?x.missing:((c.missing||[]).length?c.missing:["No separate gaps itemized; verify during screening"]),transferableEvidence:x.transferable.join("; "),evidenceConfidence:x.evidenceConfidence||"Medium",concerns:x.concerns,why:x.why||x.summary||"Imported from readable ChatGPT assessment.",summary:x.summary||x.why||"Assessment imported from ChatGPT."});
   });
   const required=(p.candidateIds||[]).filter(id=>targets.some(c=>String(c.id)===String(id)));
   const missing=required.filter(id=>!used.has(String(id)));
@@ -481,7 +590,7 @@ function parsePlainCandidateScoring(raw,p){
    if(Number.isFinite(idx)&&idx>=1)idx-=1;
    if(!Number.isInteger(idx)||idx<0||idx>=blocksIn.length)idx=(parsed.length===blocksIn.length?i:NaN);
    if(!Number.isInteger(idx))throw new Error("Include ‘Profile number: 1’ for each result so it can be matched to the pasted profile.");
-   const b=blocksIn[idx];if(!Number.isFinite(x.score)||x.score<0||x.score>100)throw new Error("Add an explicit Fit score (0–100%) for each candidate.");
+   const b=blocksIn[idx];
    result.push({sourceIndex:idx,name:x.name||b.split(/\r?\n/)[0].split("|")[0].trim()||"Candidate",headline:x.headline,company:x.company,score:x.score,years:x.years,location:x.location,matched:x.matched.length?x.matched:["See assessment summary"],missing:x.missing.length?x.missing:["No separate gaps listed"],transferableEvidence:x.transferable.join("; "),evidenceConfidence:x.evidenceConfidence||"Medium",concerns:x.concerns,why:x.why,summary:x.summary});
   });
   if(result.length!==blocksIn.length)throw new Error("Expected "+blocksIn.length+" candidate sections; received "+result.length+". Add one section per profile.");
@@ -491,19 +600,29 @@ function parsePlainCandidateScoring(raw,p){
 function readAIResponse(){
  if(!pendingAI)throw new Error("There is no pending ChatGPT request. Prepare a prompt first.");
  if(String(S.id)!==String(pendingAI.jobId))throw new Error("You have switched to another job. Return to the job that created this prompt before importing its response.");
- const raw=decodePastedText($("aiResult").value);if(!raw)throw new Error("Paste ChatGPT's answer first.");
- let o=null;try{o=JSON.parse(raw)}catch(e){
-  if(pendingAI.type==="jd_requirements")return parsePlainJdRequirements(raw);
-  if(pendingAI.type==="candidate_scoring")return parsePlainCandidateScoring(raw,pendingAI);
-  throw new Error("This workflow currently expects its requested result format. Candidate scoring and JD analysis accept ordinary readable text.");
+ const raw=String($("aiResult").value||"");if(!raw.trim())throw new Error("Paste ChatGPT's answer first.");
+ const normalized=normalizeCandidateAssessmentText(raw);
+ let o=null;try{o=JSON.parse(decodePastedText(raw))}catch(e){try{o=JSON.parse(normalized)}catch(e2){
+  if(pendingAI.type==="jd_requirements")return parsePlainJdRequirements(normalized);
+  if(pendingAI.type==="candidate_scoring")return parsePlainCandidateScoring(normalized,pendingAI);
+  throw new Error("This workflow expects its requested result format.");
+ }}
+ if(pendingAI.type==="candidate_scoring"){
+  // Keep strict metadata checks for our own exchange envelopes, but also accept ordinary
+  // ChatGPT JSON arrays/objects and escaped JSON-like text copied from a response.
+  if(Array.isArray(o))return importCandidateScoreItems(coerceCandidateScoringObject(o,pendingAI)||[],pendingAI);
+  if(o&&typeof o==="object"&&o.app==null){
+   const loose=coerceCandidateScoringObject(o.data??o.candidates??o,pendingAI);
+   if(loose&&loose.length)return importCandidateScoreItems(loose,pendingAI);
+   return parsePlainCandidateScoring(normalized,pendingAI);
+  }
  }
- if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Expected one JSON object.");
- // JD analysis also accepts ordinary JSON without the Headhunter Desk envelope.
+ if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Expected a supported response.");
  if(o.app==null&&pendingAI.type==="jd_requirements")return o.data&&typeof o.data==="object"?o.data:o;
  if(o.app!==APP_NAME||o.schemaVersion!==AI_SCHEMA_VERSION)throw new Error("This response is not a supported Headhunter Desk exchange object (app/version mismatch).");
  if(o.type!==pendingAI.type)throw new Error("Wrong response type. Expected "+pendingAI.type+" but received "+String(o.type)+".");
  if(String(o.jobId)!==String(pendingAI.jobId)||String(o.requestId)!==String(pendingAI.requestId))throw new Error("This response belongs to a different job or prompt. Re-copy the current prompt and ask ChatGPT to preserve its metadata exactly.");
- if(!Object.prototype.hasOwnProperty.call(o,"data"))throw new Error("The JSON object is missing its data field.");
+ if(!Object.prototype.hasOwnProperty.call(o,"data"))throw new Error("The response is missing its data field.");
  return o.data;
 }
 const isStringArray=a=>Array.isArray(a)&&a.every(x=>typeof x==="string"&&x.trim().length>0);
