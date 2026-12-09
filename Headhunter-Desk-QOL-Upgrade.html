@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Headhunter Desk · Recruitment Workspace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.09-studio-live-bindings-3">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
+:root[data-theme="dark"]{--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 20px 0;max-width:1000px;margin:auto}h1{font:600 22px Georgia,serif;margin:0}
+.sub{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+main{max-width:1000px;margin:auto;padding:0 20px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea,input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px;font:inherit}
+textarea{min-height:150px;resize:vertical}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600}
+.btn.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400;padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.5}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:2px 10px;margin:2px;font-size:12.5px}
+.chip.m{border-color:var(--ok);color:var(--ok)}.chip.x{border-color:var(--lo);color:var(--lo)}
+h3{margin:0 0 8px;font-size:15px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.src{border:1px solid var(--bd);border-radius:10px;padding:12px}
+code{display:block;background:var(--bg);padding:8px;border-radius:6px;font-size:12px;word-break:break-word;margin:6px 0}
+.pct{font:700 26px Georgia,serif;min-width:70px}.hide{display:none}
+.msg{color:var(--mu);font-size:13px;margin-top:8px}
+.cand{display:flex;gap:14px}.cand>div:last-child{flex:1}
+.bar{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.tbl{overflow-x:auto}
+h1,.pct{font-family:var(--hf,Georgia,serif)}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.shp{background:#fff;color:#000;padding:16px;border-radius:8px}.shp h3{margin:0}.board{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:8px;overflow-x:auto}.col{min-height:120px;border:1px dashed var(--bd);border-radius:10px;padding:8px}.col.hl{background:var(--bg)}.kc{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:6px 0;cursor:grab;font-size:13px}.warn{color:var(--mid);font-size:12.5px}@media print{body.sl *{visibility:hidden}body.sl #ov,body.sl #ov *{visibility:visible}body.sl #ov{position:absolute;left:0;top:0;width:100%}body.sl #ov .row{display:none}}input[type=color]{padding:2px;height:36px;cursor:pointer}
+/* v2 base: variable-driven so the Studio controls every surface */
+body{font:var(--fs,15px)/1.5 var(--bf,system-ui,-apple-system,"Segoe UI",sans-serif)}
+header,main{max-width:var(--mw,1000px)}h1{font-weight:var(--hw,600)}h3,.pct{font-weight:var(--hw,600)}
+.card{border:var(--bw,1px) solid var(--bd);border-radius:var(--r,12px);padding:var(--pad,16px);margin-bottom:var(--gap,14px);box-shadow:var(--sh,none)}
+textarea,input:not([type=checkbox]):not([type=range]),select,.btn,.chip,.src,.kc,.col{border-radius:calc(var(--r,12px)*.65)}
+button,.card,select,input{transition:background .15s,border-color .15s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+:is(input,select,textarea,button,summary):focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.hd{gap:12px;padding-bottom:6px}.hd select{width:auto;max-width:200px}.hd img{height:38px;width:auto;border-radius:8px}
+.navw{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);margin-bottom:14px}
+nav{max-width:var(--mw,1000px);margin:0 auto;padding:8px 20px;display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}nav button{white-space:nowrap;border-radius:999px}
+html[data-nav=line] nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
+html[data-nav=line] nav button.on{border-bottom-color:var(--ac);color:var(--ac);background:transparent}
+html[data-nav=flat] nav button{border-color:transparent;background:transparent;border-radius:var(--r,12px)}
+html[data-nav=flat] nav button.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+html[data-bs=soft] .btn:not(.s){background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+html[data-bs=outline] .btn:not(.s){background:transparent;color:var(--ac);border:1.5px solid var(--ac)}
+html[data-rm] *{transition:none!important;animation:none!important}html[data-density=compact] .card{padding:calc(var(--pad,16px)*.72);margin-bottom:calc(var(--gap,14px)*.7)}html[data-density=spacious] .card{padding:calc(var(--pad,16px)*1.2);margin-bottom:calc(var(--gap,14px)*1.25)}html[data-navlayout=compact] nav{padding-top:4px;padding-bottom:4px}html[data-bs=soft] .btn:not(.s){background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.ind{font-size:12px;color:var(--mu);white-space:nowrap}.ind.bad{color:var(--lo);font-weight:600}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);color:var(--tx);border-left:1px solid var(--bd);box-shadow:-12px 0 40px rgba(0,0,0,.2);z-index:50;overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.fld{display:block;margin:12px 0}.fld>.sub{display:block;margin-bottom:3px}.rg{display:flex;gap:8px;align-items:center}.rg input{padding:0}.rg output{min-width:48px;font-size:12.5px;color:var(--mu)}
+.stabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}.stabs .btn.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pre{display:flex;align-items:center;gap:6px;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer;font:inherit}.pre i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #8885}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:grid;gap:8px;width:max-content;max-width:92vw;pointer-events:none}
+.toast{background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}.toast .btn{color:inherit;border-color:currentColor;pointer-events:auto}
+@media(max-width:640px){header,nav,main{padding-left:14px;padding-right:14px}.cand{flex-direction:column}.pgrid{grid-template-columns:1fr}}
+
+/* ChatGPT copy/paste handoff */
+.ai-drawer{position:fixed;inset:0 0 0 auto;width:min(760px,100%);background:var(--card);color:var(--tx);border-left:1px solid var(--bd);box-shadow:-12px 0 40px rgba(0,0,0,.2);z-index:55;overflow:auto;padding:18px;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.ai-drawer textarea{min-height:150px;margin:6px 0 10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.45}
+.ai-drawer #aiPrompt{min-height:245px}.ai-drawer #aiResult{min-height:190px}
+.ai-drawer .ai-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.ai-drawer .ai-hint{font-size:13px;color:var(--mu);margin:5px 0 8px}
+.ai-drawer .ai-error{color:var(--lo);font-size:13px;white-space:pre-wrap;margin-top:8px}
+@media(max-width:640px){.ai-drawer{padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+.cv-queue{display:grid;gap:6px;margin-top:8px}.cv-queue-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.cv-queue-item .cv-file-meta{min-width:0;overflow-wrap:anywhere}.cv-queue-item .cv-file-meta b{display:block}.cv-queue-item .cv-file-meta small{color:var(--mu)}.candidate-name{border:0;background:transparent;padding:0;color:var(--ac);font:inherit;font-weight:700;cursor:pointer;text-align:left}.cv-chip{border-color:var(--ac);color:var(--ac)}
+
+
+/* Quality-of-life and expanded Studio */
+:root{--surface2:var(--bg);--inputbg:var(--bg);--navbg:var(--bg);--modalbg:var(--card);--link:var(--ac);--focus:var(--ac);--density:1;--section-gap:14px;--row-pad:7px;--card-opacity:1}
+body{position:relative;isolation:isolate;background-color:var(--bg);background-image:none}
+body::before{content:'';position:fixed;inset:-10px;z-index:-1;pointer-events:none;background-color:var(--bg);background-image:var(--workspace-bg,none);background-position:var(--workspace-bg-position,center);background-size:var(--workspace-bg-size,cover);background-repeat:var(--workspace-bg-repeat,no-repeat);background-attachment:fixed;filter:blur(var(--bg-blur,0px));transform:scale(1.02)}
+a{color:var(--link)}
+html[data-cardstyle=flat] .card{border-color:transparent;box-shadow:none}html[data-cardstyle=elevated] .card{box-shadow:0 8px 28px rgba(0,0,0,.16)}html[data-btnsize=compact] .btn{padding:6px 10px;font-size:13px}.chip,.src,.col{background:var(--surface2,var(--bg))}.card{background:color-mix(in srgb,var(--card) var(--card-opacity,100%),transparent);margin-bottom:var(--section-gap,var(--gap,14px))}
+textarea,input:not([type=checkbox]):not([type=range]),select{background:var(--inputbg,var(--bg))}
+.navw{background:color-mix(in srgb,var(--navbg,var(--bg)) 90%,transparent)}
+.tbl th,.tbl td{padding:var(--row-pad,7px) 8px}
+.kc{border-left:3px solid var(--ac)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.studio-preview{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg);margin:12px 0}
+.studio-preview .sample{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px}
+.studio-actions{position:sticky;bottom:-16px;background:var(--card);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);z-index:2}
+.fld input[type=text],.fld input:not([type]),.fld select{max-width:100%}
+@media(max-width:640px){.drawer{width:100%;border-left:0}.stabs{overflow-x:auto;flex-wrap:nowrap}.stabs button{white-space:nowrap}.board{grid-template-columns:repeat(6,minmax(210px,1fr))}}
+
+
+/* Studio control and theme feedback fixes */
+html[data-bs=outline] .btn{background:transparent;color:var(--ac);border:1.5px solid var(--ac);box-shadow:none}
+html[data-bs=outline] .btn.s{border-width:1px;color:var(--tx);border-color:var(--ac)}
+html[data-bs=soft] .btn{background:color-mix(in srgb,var(--ac) 15%,var(--card));color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd))}
+html[data-borderstyle=dashed] .card,html[data-borderstyle=dashed] .src,html[data-borderstyle=dashed] .job-card,html[data-borderstyle=dashed] .metric-card{border-style:dashed}
+html[data-borderstyle=none] .card,html[data-borderstyle=none] .src,html[data-borderstyle=none] .job-card,html[data-borderstyle=none] .metric-card{border-color:transparent}
+@media(max-width:640px){.stabs{grid-template-columns:repeat(2,minmax(0,1fr))}.drawer .studio-actions{position:sticky;bottom:0}}
+
+/* Headhunter Desk 2026 workspace refinement */
+:root{--line:var(--bd);--surface2:var(--card);--inputbg:var(--bg);--navbg:var(--bg);--link:var(--ac);--focus:var(--ac);--line-height:1.52;--title-size:26px;--letter-space:0px;--input-height:42px}
+body{line-height:var(--line-height,1.5);letter-spacing:var(--letter-space,0);background-color:var(--bg);background-image:var(--workspace-bg,none)}
+header{max-width:1240px;padding:22px 24px 12px}
+header .hd{min-height:56px;align-items:center}
+h1{font-size:var(--title-size,26px);letter-spacing:-.025em}
+header .sub{margin-top:2px}
+main{max-width:1240px;padding:0 24px 72px}
+.navw{border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--navbg,var(--bg)) 92%,transparent);box-shadow:0 4px 18px rgba(0,0,0,.045)}
+nav{max-width:1240px;padding:10px 24px;gap:8px}
+nav button{padding:9px 15px;border-radius:11px;font-size:13px;font-weight:600;letter-spacing:.01em}
+nav button.on{box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 18%,transparent)}
+.card{border-radius:calc(var(--r,12px) + 2px);box-shadow:0 2px 12px rgba(0,0,0,.045);padding:20px;margin-bottom:16px}
+h3{font-size:15px;letter-spacing:.005em}
+.card>h3:first-child{font-size:16px}
+textarea,input:not([type=checkbox]):not([type=range]),select{min-height:var(--input-height,42px);padding:10px 12px}
+textarea{line-height:1.55}
+.btn{padding:10px 16px;border-radius:10px;font-size:13px}
+.btn.s{padding:8px 12px;border-radius:9px}
+.btn:focus-visible,nav button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.chip{padding:4px 10px;border-radius:999px}
+.src{padding:15px;background:color-mix(in srgb,var(--card) 86%,var(--bg));box-shadow:0 2px 10px rgba(0,0,0,.035)}
+.src b{display:block;margin-bottom:5px}
+code{padding:10px 12px;line-height:1.5;border:1px solid var(--bd)}
+.pct{font-size:28px}
+.cand{padding:18px;gap:18px}
+.cand>div:first-child{width:92px;flex:0 0 92px}
+.cand>div:last-child{min-width:0}
+.candidate-name{appearance:none;border:0;background:none;color:var(--tx);padding:0;font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.candidate-name:hover{text-decoration-color:var(--ac);color:var(--ac)}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.metric-card{border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:16px 18px;min-width:0}
+.metric-card .metric-label{font-size:12px;color:var(--mu);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.metric-card .metric-value{font:700 28px/1.2 var(--hf,Georgia,serif);margin-top:7px;color:var(--tx)}
+.metric-card .metric-foot{font-size:12px;color:var(--mu);margin-top:4px}
+.dash-heading{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;margin:4px 0 16px}
+.dash-heading h2{font:600 24px var(--hf,Georgia,serif);margin:0}
+.job-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.job-card{border:1px solid var(--bd);border-radius:14px;padding:16px;background:var(--card);min-width:0}
+.job-card .job-title{font-weight:700;font-size:16px}
+.job-card .job-meta{font-size:12px;color:var(--mu);margin-top:3px}
+.job-card .job-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:13px 0 8px}
+.job-card .job-stage{height:6px;border-radius:99px;background:var(--bd);overflow:hidden}
+.job-card .job-stage i{display:block;height:100%;background:var(--ac)}
+.job-card .job-stage-labels{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:var(--mu)}
+.job-card .job-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.drawer{width:min(760px,100vw);max-width:100vw;padding:22px;padding-top:calc(22px + env(safe-area-inset-top,0px));box-shadow:-18px 0 55px rgba(0,0,0,.26);pointer-events:auto;z-index:1000;overscroll-behavior:contain}
+.drawer *{pointer-events:auto}
+.stabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;padding:6px 0 12px;border-bottom:1px solid var(--bd);position:sticky;top:-22px;background:var(--card);z-index:3;overflow:visible}
+.stabs .btn.s{white-space:normal;min-width:0;min-height:38px;padding:7px 9px;line-height:1.2}
+.drawer .fld{display:block;width:100%;min-width:0}
+.drawer .fld>span{display:block}
+.drawer .fld select,.drawer .fld input:not([type=checkbox]):not([type=range]),.drawer .fld input[type=text]{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;cursor:pointer}
+.drawer .rg{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;width:100%;min-width:0;gap:10px}
+.drawer .rg input[type=range]{display:block;width:100%;min-width:0;max-width:100%;height:28px;cursor:ew-resize;touch-action:pan-y}
+.drawer .rg output{text-align:right;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.drawer input[type=color]{width:54px;min-width:54px;height:42px;padding:3px;cursor:pointer}
+.drawer select{appearance:auto;-webkit-appearance:menulist;color:var(--tx);background-color:var(--inputbg,var(--bg));cursor:pointer;min-height:44px}.drawer input,.drawer select,.drawer button,.drawer label{touch-action:manipulation}.drawer input[type=range]{accent-color:var(--ac)}
+.drawer select option{background:var(--card);color:var(--tx)}
+.drawer button,.drawer label{cursor:pointer}
+.studio-preview{padding:16px;border-radius:14px}
+.studio-preview .sample{padding:16px;min-height:118px}
+.pre{padding:11px 12px;text-align:left;font-size:13px;font-weight:600;border-radius:12px}
+.pgrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.studio-actions{margin:15px -22px -22px;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));bottom:calc(-22px - env(safe-area-inset-bottom,0px))}
+.fld{margin:14px 0}
+.fld>.sub{font-size:12px;font-weight:600}
+.studio-preview .sample .btn{margin-top:5px}
+#t0>.card:first-child{border-top:3px solid var(--ac)}
+#req{border-left:3px solid var(--ac)}
+#t1>.card:first-child{border-top:3px solid var(--ac)}
+#t2>.card:first-child{border-top:3px solid var(--ac)}
+#cands .card:first-child{position:sticky;top:72px;z-index:5;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.detail-overlay{position:fixed;inset:0;background:rgba(5,10,18,.48);z-index:70;display:flex;justify-content:flex-end}
+.detail-overlay.hide,.ai-drawer.hide,.drawer.hide{display:none!important;pointer-events:none!important}
+.detail-panel{width:min(620px,100%);height:100%;overflow:auto;background:var(--card);color:var(--tx);box-shadow:-18px 0 55px rgba(0,0,0,.28);padding:22px}
+.detail-panel .detail-section{padding:14px 0;border-top:1px solid var(--bd)}
+.detail-panel .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-panel label{display:block;font-size:12px;color:var(--mu);font-weight:600}
+.detail-panel label input,.detail-panel label select,.detail-panel label textarea{margin-top:5px}
+.detail-panel .history-item{padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mu)}
+#toasts{pointer-events:none}
+.toast{pointer-events:auto}
+@media(max-width:820px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cand>div:first-child{width:78px;flex-basis:78px}}
+@media(max-width:640px){header{padding:14px 14px 10px}main{padding:0 14px 60px}nav{padding:8px 14px}.metric-grid{gap:8px}.metric-card{padding:12px}.metric-card .metric-value{font-size:23px}.dash-heading{align-items:flex-start;flex-direction:column}.drawer{padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px))}.stabs{top:-14px;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.studio-actions{margin:12px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));bottom:calc(-14px - env(safe-area-inset-bottom,0px))}.detail-panel{padding:16px}.detail-panel .detail-grid{grid-template-columns:1fr}.cand{flex-direction:row;gap:10px}#cands .card:first-child{position:static}}
+
+
+/* Card transparency: apply the Studio opacity control consistently to workspace cards. */
+.card,
+.metric-card,
+.cv-intake,
+.job-card,
+.src,
+.cv-queue-item,
+.col,
+.kc {
+  background: color-mix(in srgb, var(--card) var(--card-opacity, 78%), transparent) !important;
+  background-color: color-mix(in srgb, var(--card) var(--card-opacity, 78%), transparent) !important;
+}
+/* Keep controls and critical overlays readable; only recruitment/content cards reveal the wallpaper. */
+.card .chip,
+.card code,
+.card textarea,
+.card input:not([type=checkbox]):not([type=range]),
+.card select,
+.src code {
+  background-color: color-mix(in srgb, var(--inputbg, var(--bg)) 94%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .metric-card, .job-card, .src, .cv-queue-item, .col, .kc {
+    background: var(--card) !important;
+    background-color: var(--card) !important;
+  }
+}
+
+
+/* Final live bindings: keep every Theme Studio control connected to the rendered workspace.
+   These rules intentionally follow legacy refinements which previously overrode the variables. */
+:root{--workspace-card-opacity:var(--card-opacity,72%)}
+header,main,nav{max-width:min(var(--mw,1240px),calc(100% - 48px))!important}
+header{min-height:var(--header-height,56px)!important;padding-top:calc((var(--header-height,56px) - 36px)/2)!important;padding-bottom:10px!important}
+main{width:100%!important;padding-left:24px!important;padding-right:24px!important}
+nav{gap:var(--nav-gap,8px)!important}
+nav button{border-radius:var(--r,12px)!important}
+main>section{margin-bottom:var(--section-gap,var(--gap,14px))!important}
+.card,.card.cand{padding:var(--pad,16px)!important;margin-bottom:var(--gap,14px)!important;border-radius:var(--r,12px)!important;border-width:var(--bw,1px)!important;border-color:var(--bd)!important;border-style:var(--border-style,solid)!important;box-shadow:var(--sh,none)!important;background:color-mix(in srgb,var(--card) var(--card-opacity,72%),transparent)!important}
+html[data-density=compact] .card,html[data-density=compact] .card.cand{padding:calc(var(--pad,16px)*.72)!important;margin-bottom:calc(var(--gap,14px)*.7)!important}
+html[data-density=spacious] .card,html[data-density=spacious] .card.cand{padding:calc(var(--pad,16px)*1.2)!important;margin-bottom:calc(var(--gap,14px)*1.25)!important}
+html[data-cardstyle=flat] .card,html[data-cardstyle=flat] .card.cand,html[data-cardstyle=flat] .src,html[data-cardstyle=flat] .job-card,html[data-cardstyle=flat] .metric-card{box-shadow:none!important;border-color:transparent!important;border-width:0!important}
+html[data-cardstyle=bordered] .card,html[data-cardstyle=bordered] .card.cand,html[data-cardstyle=bordered] .src,html[data-cardstyle=bordered] .job-card,html[data-cardstyle=bordered] .metric-card{box-shadow:var(--sh,none)!important}
+html[data-cardstyle=elevated] .card,html[data-cardstyle=elevated] .card.cand,html[data-cardstyle=elevated] .src,html[data-cardstyle=elevated] .job-card,html[data-cardstyle=elevated] .metric-card{box-shadow:0 8px 28px rgba(0,0,0,.18)!important}
+html[data-borderstyle=dashed] .card,html[data-borderstyle=dashed] .card.cand,html[data-borderstyle=dashed] .src,html[data-borderstyle=dashed] .job-card,html[data-borderstyle=dashed] .metric-card{border-style:dashed!important}
+html[data-borderstyle=none] .card,html[data-borderstyle=none] .card.cand,html[data-borderstyle=none] .src,html[data-borderstyle=none] .job-card,html[data-borderstyle=none] .metric-card{border-style:none!important;border-width:0!important}
+.src,.job-card,.metric-card,.cv-queue-item{border-radius:var(--r,12px)!important;border-width:var(--bw,1px)!important;border-color:var(--bd)!important;box-shadow:var(--sh,none)!important;background:color-mix(in srgb,var(--card) var(--card-opacity,72%),transparent)!important}
+.src{padding:var(--pad,14px)!important}
+.kc{border-radius:var(--r,12px)!important;border-width:var(--bw,1px)!important;border-style:var(--border-style,solid)!important;background:color-mix(in srgb,var(--card) var(--card-opacity,72%),transparent)!important;box-shadow:var(--sh,none)!important}
+html[data-borderstyle=dashed] .kc{border-style:dashed!important}
+html[data-borderstyle=none] .kc{border-style:none!important;border-width:0!important}
+.col{border-radius:var(--r,12px)!important;border-color:var(--bd)!important}
+.btn{border-radius:var(--r,12px)!important}
+html[data-btnsize=compact] .btn{padding:6px 10px!important;font-size:13px!important}
+html[data-bs=outline] .btn{background:transparent!important;color:var(--ac)!important;border:1.5px solid var(--ac)!important;box-shadow:none!important}
+html[data-bs=outline] .btn.s{color:var(--tx)!important;border-color:var(--ac)!important}
+html[data-bs=soft] .btn{background:color-mix(in srgb,var(--ac) 15%,var(--card))!important;color:var(--ac)!important;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd))!important}
+textarea,input:not([type=checkbox]):not([type=range]),select{border-radius:calc(var(--r,12px)*.65)!important;border-width:var(--bw,1px)!important;border-color:var(--bd)!important;background:var(--inputbg,var(--bg))!important}
+input:not([type=checkbox]):not([type=range]),select{min-height:var(--input-height,42px)!important}
+textarea{min-height:150px}
+.tbl th,.tbl td{padding:var(--row-pad,7px) 8px!important}
+:is(input,select,textarea,button,summary):focus-visible{outline:var(--focus-width,2px) solid var(--focus,var(--ac))!important;outline-offset:2px}
+html[data-navlayout=compact] .navw nav{padding-top:4px!important;padding-bottom:4px!important}
+@media(max-width:640px){header,main,nav{max-width:100%!important}main{padding-left:14px!important;padding-right:14px!important}header{padding-left:14px!important;padding-right:14px!important}.card,.card.cand{padding:var(--pad,14px)!important}}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+</head><body>
+<header><div class="row hd"><img id="logo" class="hide" alt="Logo"><div style="flex:1;min-width:0"><h1 id="brand">Hersey Tran</h1><div class="sub" id="tag"></div></div><select id="js" aria-label="Switch job"></select><span class="ind" id="ind" aria-live="polite"></span><button class="btn s" id="setb">🎨 Studio</button></div></header>
+<div class="navw"><nav id="nav" aria-label="Workflow"></nav></div>
+<div id="set" class="drawer hide" role="dialog" aria-label="Theme and Workspace Studio"></div><div id="candidateDetail" class="detail-overlay hide" role="dialog" aria-modal="true" aria-label="Candidate details"></div><div id="aiHandoff" class="ai-drawer hide" role="dialog" aria-label="ChatGPT handoff" aria-modal="true"></div><div id="toasts"></div>
+<main>
+<section id="t0"><div class="card"><h3>1 · Paste the job description</h3>
+<label class="sub">Upload a JD (PDF, Word .docx or .txt) or paste it below</label><input type="file" id="file" accept=".pdf,.docx,.txt" style="margin:4px 0 10px">
+<textarea id="jd" placeholder="…or paste the full JD here"></textarea><p class="sub" style="margin:6px 0 0">Analyze the JD with ChatGPT to extract structured hiring requirements, then import them below. You can also enter or edit every field manually.</p>
+<div class="row" style="margin-top:10px"><button class="btn" id="an">Analyze JD with ChatGPT</button><span class="msg" id="anm"></span></div></div>
+<div class="card" id="req"><div class="row req-head"><h3 style="margin:0">2 · Review hiring requirements</h3><span class="chip" id="reqState">Not analyzed yet</span></div>
+<p class="sub" id="reqHint" style="margin:7px 0 12px">These fields are ready for editing. Analyze the job description with ChatGPT above to fill them automatically, or enter the requirements yourself.</p>
+<label class="sub">Job titles / synonyms</label><input id="r_titles" placeholder="e.g. Sales Manager, Regional Sales Manager, Business Development Manager">
+<label class="sub">Must-have skills (<span id="mustWeightLabel">70</span>% of score) · add *2 or *3 after a skill to weight it</label><input id="r_must" placeholder="e.g. Regional sales management, distributor development, agricultural machinery">
+<label class="sub">Nice-to-have (<span id="niceWeightLabel">30</span>% of score)</label><input id="r_nice" placeholder="e.g. Irrigation systems, warehouse coordination, additional languages">
+<div class="row" style="margin-top:8px"><div style="flex:1"><label class="sub">Location</label><input id="r_loc" placeholder="e.g. Middle East, office-based with regional travel"></div><div style="flex:1"><label class="sub">Seniority / experience</label><input id="r_sen" placeholder="e.g. Mid-senior, 5+ years"></div></div>
+<div class="row" style="margin-top:10px"><label class="sub"><input type="checkbox" id="dq_l" style="width:auto"> Location is a deal-breaker</label><label class="sub">Min. years <input type="number" id="dq_y" min="0" max="60" style="width:80px"></label></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="sv">Save &amp; go to sourcing</button><button class="btn s" id="an2">Analyze JD with ChatGPT</button><span class="msg" id="reqFeedback" aria-live="polite"></span></div></div></section>
+
+<section id="t1" class="hide"><div class="card"><h3>ChatGPT-assisted candidate sourcing</h3><p class="sub" style="margin:0 0 8px">Prepare a sourcing brief, copy it into ChatGPT, then import its structured candidate results here. ChatGPT search availability depends on the ChatGPT session you use; verify every profile before contacting anyone.</p><button class="btn" id="rq">Prepare sourcing prompt</button> <span class="msg" id="brm"></span></div><div class="card"><h3>2 · Find candidates manually</h3>
+<p class="sub" style="margin:0">Ready-made Boolean searches built from your requirements. Open each platform, review profiles, and copy the profile text back into step 3. Platforms don’t allow automated scraping, so you stay in control of what you collect.</p></div>
+<div class="grid" id="srcs"></div></section>
+
+<section id="t2" class="hide"><div class="card"><h3>3 · Add candidates &amp; score the match</h3>
+<p class="sub" style="margin:0 0 8px">Paste one or many profiles (resume text, LinkedIn “About/Experience”, GitHub bio). Separate multiple candidates with a line containing <b>---</b>. Put the name and profile link on the first line.</p>
+<textarea id="paste" placeholder="Nguyen Van A | https://linkedin.com/in/...&#10;Senior Backend Engineer, 7 yrs, Go, Kubernetes…&#10;---&#10;Tran Thi B | …"></textarea>
+<div class="cv-intake" style="margin-top:12px;padding:14px;border:1px dashed var(--bd);border-radius:12px;background:var(--surface2,var(--bg))">
+ <div class="row" style="justify-content:space-between;align-items:center"><div><b>Upload candidate CV files</b><div class="sub">Add PDF or Word (.docx) CVs directly as candidate profiles. Text is extracted in your browser and saved locally with the candidate record.</div></div><label class="btn s" for="cvFiles">＋ Choose CV files</label></div>
+ <input id="cvFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+ <div id="cvMsg" class="msg" aria-live="polite" style="margin:8px 0">Up to 10 CVs per upload · PDF and DOCX · 20 MB maximum per file.</div>
+ <div id="cvQueue" class="cv-queue"></div>
+ <div class="row" style="margin-top:8px"><button class="btn" id="cvScoreUploaded" disabled>Prepare ChatGPT assessment for uploaded CVs</button><span class="sub">Uploaded CVs become candidate records immediately, with assessment pending.</span></div>
+ <div class="sub" style="margin-top:6px">The original PDF/DOCX binary is not uploaded to GitHub or a server. The filename and extracted CV text are saved with the candidate in this browser's local recruitment data.</div>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn" id="sc">Prepare intelligent scoring prompt</button><button class="btn s" id="scLocal" title="Local keyword-only estimate; not a substitute for contextual assessment">Quick keyword-only estimate (not recommended)</button><span class="msg" id="scm"></span></div></div>
+<div id="cands"></div></section>
+
+<section id="t3" class="hide"><div class="card"><h3>4 · Outreach &amp; pipeline</h3>
+<div class="row"><select id="flt" style="max-width:200px"></select><span class="msg" id="pm"></span></div></div><div id="pipe"></div></section>
+<section id="t4" class="hide"></section><section id="t5" class="hide"></section><section id="t6" class="hide"></section></main>
+<script>
+const $=id=>document.getElementById(id),ST=["New","Contacted","Replied","Interview","Offer","Rejected"];
+let ALL={jobs:[],cur:null,tpl:[]},S;
+try{const x=JSON.parse(localStorage.getItem("hd1")||"null");if(x)ALL=x.jobs?x:{jobs:[Object.assign({},x,{id:1,name:(x.req&&x.req.titles&&x.req.titles[0])||'Job 1',client:''})],cur:1,tpl:[]}}catch(e){}
+if(!ALL.jobs.length)ALL.jobs.push({id:1,name:'Job 1',client:'',jd:'',req:null,cands:[],jobStatus:'Open'});ALL.tpl=ALL.tpl||[];S=ALL.jobs.find(j=>j.id===ALL.cur)||ALL.jobs[0];ALL.cur=S.id;
+const save=()=>{try{const payload=JSON.stringify(ALL);localStorage.setItem("hd1",payload);ind("Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));badge();return true}catch(e){ind("⚠ Save failed",1);toast("Could not save recruitment data. Export a backup in Studio → Data, then remove large images or old records.");return false}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const list=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+const tabs=["1 · JD","2 · Sourcing","3 · Candidates","4 · Pipeline"];
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>go(i);$("nav").appendChild(b)});
+const APP_NAME="Headhunter Desk",AI_SCHEMA_VERSION=1;
+let pendingAI=null;
+function makeRequestId(){return String(Date.now())+"-"+Math.random().toString(36).slice(2,8)}
+function beginHandoff(type,title,instructions,input,exampleData,meta={}){
+ const requestId=makeRequestId(),envelope={app:APP_NAME,schemaVersion:AI_SCHEMA_VERSION,type,requestId,jobId:S.id,jobName:S.name||"Job",data:exampleData};
+ const prompt=type==="jd_requirements"
+  ?[instructions,"","Return NORMAL READABLE TEXT, NOT JSON. Use these exact headings and put one item per bullet line:","Job titles / synonyms:","- Example title","Must-have requirements:","- Example essential requirement","Nice-to-have requirements:","- Example preferred requirement","Location: [location or Not specified]","Seniority / experience: [level and experience or Not specified]","Do not add commentary or Markdown tables.","","INPUT DATA:",JSON.stringify(input,null,2)].join("\n")
+  :[instructions,"","Return exactly one valid JSON object. Do not use Markdown fences or add commentary. Preserve app, schemaVersion, type, requestId, jobId and jobName exactly as shown in the output template. Put the requested result only inside data.","","OUTPUT TEMPLATE (replace only data values):",JSON.stringify(envelope,null,2),"","INPUT DATA:",JSON.stringify(input,null,2)].join("\n");
+ pendingAI={type,title,requestId,jobId:S.id,mode:meta.mode||"",candidateId:meta.candidateId||null,blocks:meta.blocks||null,selectedIds:meta.selectedIds||null,candidateIds:meta.candidateIds||null,language:meta.language||null,templateName:meta.templateName||null};
+ renderHandoff(prompt,title);return pendingAI;
+}
+function renderHandoff(prompt,title){
+ const root=$("aiHandoff");
+ root.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="font-size:18px;margin:0">${esc(title||"ChatGPT handoff")}</h3><div class="ai-hint">Copy the prompt into ChatGPT. Paste its normal text answer below (JSON is also accepted) and import it into this job.</div></div><button class="btn s" id="aiClose">Close ✕</button></div>
+ <div class="row" style="margin:10px 0"><button class="btn" id="aiCopy">Copy ChatGPT Prompt</button><button class="btn s" id="aiOpen">Open ChatGPT ↗</button><span class="ind">No API key or separate API billing</span></div>
+ <label class="sub" for="aiPrompt">Prompt to send to ChatGPT</label><textarea id="aiPrompt" spellcheck="false">${esc(prompt)}</textarea>
+ <div class="ai-section"><h3>Import ChatGPT Results</h3><p class="ai-hint">Paste ChatGPT’s answer in normal text or JSON. For JD analysis, ordinary headings and bullet points are enough; no JSON file or special formatting is required.</p><textarea id="aiResult" placeholder="Paste ChatGPT’s normal answer here… (JSON also works)" spellcheck="false"></textarea><div class="row"><button class="btn" id="aiImport">Import ChatGPT Results</button><button class="btn s" id="aiClear">Clear response</button></div><div id="aiImportMsg" class="ai-error" aria-live="polite"></div></div>
+ <p class="ai-hint" style="margin-top:14px">This is a manual handoff. The standalone HTML cannot read the ChatGPT conversation automatically; you control what is copied and imported.</p>`;
+ root.classList.remove("hide");
+ $("aiClose").onclick=()=>root.classList.add("hide");
+ $("aiCopy").onclick=()=>copy($("aiPrompt").value);
+ $("aiOpen").onclick=()=>{const w=window.open("https://chatgpt.com/","_blank");if(!w)toast("Pop-up blocked. Open chatgpt.com in a new tab, then paste the copied prompt.");else w.opener=null};
+ $("aiClear").onclick=()=>{$("aiResult").value="";$("aiImportMsg").textContent=""};
+ $("aiImport").onclick=importChatGPTResults;
+}
+function decodePastedText(value){
+ let s=String(value||"").trim();
+ // Clipboard content may contain HTML-escaped entities (sometimes double escaped).
+ for(let i=0;i<3;i++){
+  const t=document.createElement("textarea");t.innerHTML=s;const decoded=t.value;
+  if(decoded===s)break;s=decoded;
+ }
+ return s.replace(/^```(?:json|text|markdown)?\s*/i,"").replace(/\s*```$/i,"").replace(/^\s*<escape>\s*/i,"").replace(/\s*<\/escape>\s*$/i,"").trim();
+}
+function parsePlainJdRequirements(raw){
+ const text=decodePastedText(raw).replace(/\u00a0/g," ").replace(/\r/g,"");
+ const sections={titles:[],must:[],nice:[],location:"",seniority:""};
+ const labelDefs=[
+  {key:"titles",re:/^(?:job\s*titles?(?:\s*\/\s*(?:synonyms|likely\s*titles))?|titles?(?:\s*\/\s*synonyms)?|likely\s*titles|title\s*synonyms)\s*:\s*(.*)$/i},
+  {key:"must",re:/^(?:must[- ]have(?:\s+requirements?)?|essential(?:\s+requirements?)?|core\s+requirements?)\s*:\s*(.*)$/i},
+  {key:"nice",re:/^(?:nice[- ]to[- ]have(?:\s+requirements?)?|preferred(?:\s+requirements?)?|desirable(?:\s+requirements?)?)\s*:\s*(.*)$/i},
+  {key:"location",re:/^(?:location|work\s+location)\s*:\s*(.*)$/i},
+  {key:"seniority",re:/^(?:seniority(?:\s*\/\s*experience)?|experience\s*level|seniority\s+level)\s*:\s*(.*)$/i}
+ ];
+ let current="";
+ const push=(key,value)=>{const v=String(value||"").trim();if(!v)return;if(key==="location"||key==="seniority"){sections[key]+=(sections[key]?" ":"")+v;return}sections[key].push(v.replace(/^\s*(?:[-*•▪◦]+|\d+[.)])\s*/,"").replace(/^\*\*(.*?)\*\*$/, "$1").trim())};
+ for(const original of text.split("\n")){
+  let line=original.trim();if(!line)continue;
+  line=line.replace(/^#{1,6}\s*/,"").replace(/^\*\*/,"").replace(/\*\*$/,"").trim();
+  const hit=labelDefs.find(x=>x.re.test(line));
+  if(hit){current=hit.key;push(current,line.match(hit.re)[1]);continue;}
+  if(current)push(current,line);
+ }
+ // Handle compact one-line or comma-separated answers.
+ for(const key of ["titles","must","nice"]){
+  sections[key]=sections[key].flatMap(v=>{
+   if(key==="titles"&&v.includes(","))return v.split(/,\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
+   if(v.includes(";"))return v.split(/;\s*/).map(x=>x.trim()).filter(Boolean);
+   return [v];
+  });
+ }
+ sections.titles=sections.titles.slice(0,6);sections.must=sections.must.slice(0,10);sections.nice=sections.nice.slice(0,6);
+ if(!sections.titles.length&&!sections.must.length)throw new Error("I couldn't identify the sections. Please paste the answer with headings: Job titles / synonyms, Must-have requirements, Nice-to-have requirements, Location, and Seniority / experience.");
+ return sections;
+}
+function readAIResponse(){
+ if(!pendingAI)throw new Error("There is no pending ChatGPT request. Prepare a prompt first.");
+ if(String(S.id)!==String(pendingAI.jobId))throw new Error("You have switched to another job. Return to the job that created this prompt before importing its response.");
+ const raw=decodePastedText($("aiResult").value);if(!raw)throw new Error("Paste ChatGPT's answer first.");
+ let o=null;try{o=JSON.parse(raw)}catch(e){
+  if(pendingAI.type==="jd_requirements")return parsePlainJdRequirements(raw);
+  throw new Error("For this workflow, paste the complete structured JSON response. Plain-text import is currently supported for JD requirements.");
+ }
+ if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Expected one JSON object.");
+ // JD analysis also accepts ordinary JSON without the Headhunter Desk envelope.
+ if(o.app==null&&pendingAI.type==="jd_requirements")return o.data&&typeof o.data==="object"?o.data:o;
+ if(o.app!==APP_NAME||o.schemaVersion!==AI_SCHEMA_VERSION)throw new Error("This response is not a supported Headhunter Desk exchange object (app/version mismatch).");
+ if(o.type!==pendingAI.type)throw new Error("Wrong response type. Expected "+pendingAI.type+" but received "+String(o.type)+".");
+ if(String(o.jobId)!==String(pendingAI.jobId)||String(o.requestId)!==String(pendingAI.requestId))throw new Error("This response belongs to a different job or prompt. Re-copy the current prompt and ask ChatGPT to preserve its metadata exactly.");
+ if(!Object.prototype.hasOwnProperty.call(o,"data"))throw new Error("The JSON object is missing its data field.");
+ return o.data;
+}
+const isStringArray=a=>Array.isArray(a)&&a.every(x=>typeof x==="string"&&x.trim().length>0);
+const safeHttpUrl=u=>{if(typeof u!=="string"||!u.trim())return "";try{const x=new URL(u);return ["http:","https:"].includes(x.protocol)?x.href:""}catch(e){return ""}};
+function validScoreItem(x){return x&&typeof x==="object"&&!Array.isArray(x)&&typeof x.name==="string"&&x.name.trim()&&Number.isFinite(Number(x.score))&&Number(x.score)>=0&&Number(x.score)<=100&&isStringArray(x.matched)&&isStringArray(x.missing)&&typeof (x.summary||"")==="string"}
+function applyChatGPTData(data){
+ const p=pendingAI;
+ if(p.type==="jd_requirements"){
+  if(!data||typeof data!=="object"||Array.isArray(data)||!isStringArray(data.titles)||!isStringArray(data.must)||!Array.isArray(data.nice)||!data.nice.every(x=>typeof x==="string")||typeof (data.location||"")!=="string"||typeof (data.seniority||"")!=="string")throw new Error("JD results must contain titles[], must[], nice[], location and seniority.");
+  S.req={titles:data.titles,must:data.must,nice:data.nice,location:data.location||"",seniority:data.seniority||"",w:S.req&&S.req.w||{}};S.dq=S.dq||{loc:false,years:0};maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));save();jsel();showReq();$("anm").textContent="Requirements imported. Review and edit them below.";$("reqFeedback").textContent="ChatGPT analysis imported. Check the fields, then save to sourcing.";go(0);return "JD requirements imported.";
+ }
+ if(p.type==="candidate_sourcing"){
+  if(!Array.isArray(data)||!data.length)throw new Error("Sourcing data must be a non-empty array of candidates.");
+  const clean=data.map((x,i)=>{if(!x||typeof x.name!=="string"||!x.name.trim())throw new Error("Candidate "+(i+1)+" needs a name.");if(x.score!=null&&(!Number.isFinite(Number(x.score))||Number(x.score)<0||Number(x.score)>100))throw new Error("Candidate "+(i+1)+" has an invalid score.");return{id:Date.now()+i,name:x.name.trim(),url:safeHttpUrl(x.url),headline:String(x.headline||""),company:String(x.company||""),score:x.score==null?0:Number(x.score),matched:Array.isArray(x.matched)?x.matched.filter(v=>typeof v==="string"):[],missing:Array.isArray(x.missing)?x.missing.filter(v=>typeof v==="string"):[],transferableEvidence:String(x.transferableEvidence||""),evidenceConfidence:String(x.evidenceConfidence||""),concerns:Array.isArray(x.concerns)?x.concerns.filter(v=>typeof v==="string"):[],summary:String(x.summary||""),why:String(x.why||""),years:x.years==null?null:(Number.isFinite(Number(x.years))?Number(x.years):null),location:String(x.location||""),status:"New",ts:{},note:"",msg:"",raw:String(x.raw||""),src:srcOf(safeHttpUrl(x.url),String(x.raw||''))}});
+  clean.forEach(c=>S.cands.push(c));S.cands.sort((a,b)=>b.score-a.score);save();cands();go(2);$("brm").textContent=clean.length+" candidate(s) imported from ChatGPT.";return clean.length+" candidates imported.";
+ }
+ if(p.type==="candidate_scoring"){
+  if(!Array.isArray(data)||!data.length)throw new Error("Scoring data must be a non-empty array.");
+  if(p.mode==="new"){
+   if(data.length!==p.blocks.length)throw new Error("Expected "+p.blocks.length+" scoring result(s), received "+data.length+".");
+   const seen=new Set();data.forEach(x=>{if(!validScoreItem(x)||!Number.isInteger(x.sourceIndex)||x.sourceIndex<0||x.sourceIndex>=p.blocks.length||seen.has(x.sourceIndex))throw new Error("Each scoring item needs a unique valid sourceIndex, name, 0–100 score, matched[] and missing[].");seen.add(x.sourceIndex)});
+   data.forEach((a,i)=>{const b=p.blocks[a.sourceIndex],url=(b.match(/https:\/\/\S+/)||[""])[0],ev=fin({score:Number(a.score),years:a.years==null?null:(Number.isFinite(Number(a.years))?Number(a.years):null),location:String(a.location||""),matched:a.matched,missing:a.missing,why:String(a.why||""),summary:String(a.summary||"")},b);S.cands.push({id:Date.now()+i,name:a.name.trim()||b.split("\n")[0].split("|")[0].trim().slice(0,60)||"Candidate",url,headline:String(a.headline||""),score:ev.score|0,matched:ev.matched,missing:ev.missing,summary:ev.summary,why:ev.why,dq:ev.dq||[],years:ev.years,status:"New",ts:{},note:"",msg:"",raw:b.slice(0,5000),src:srcOf(url,b),location:String(a.location||""),company:String(a.company||""),transferableEvidence:String(a.transferableEvidence||""),evidenceConfidence:String(a.evidenceConfidence||""),concerns:Array.isArray(a.concerns)?a.concerns.filter(v=>typeof v==="string"):[]})});
+  }else{
+   const map=new Map(S.cands.map(c=>[String(c.id),c]));const seen=new Set();data.forEach(x=>{if(!validScoreItem(x)||x.candidateId==null||!map.has(String(x.candidateId))||seen.has(String(x.candidateId)))throw new Error("Each re-score item needs an existing unique candidateId and valid scoring fields.");seen.add(String(x.candidateId))});if(p.candidateIds&&p.candidateIds.some(id=>!seen.has(id)))throw new Error("The re-score response is missing one or more requested candidate IDs.");
+   data.forEach(a=>{const c=map.get(String(a.candidateId)),ev=fin({score:Number(a.score),years:a.years==null?c.years:(Number.isFinite(Number(a.years))?Number(a.years):c.years),location:String(a.location||c.location||""),matched:a.matched,missing:a.missing,why:String(a.why||""),summary:String(a.summary||c.summary)},c.raw||"");Object.assign(c,{name:String(a.name||c.name).trim()||c.name,headline:String(a.headline||c.headline||""),score:ev.score|0,matched:ev.matched,missing:ev.missing,why:ev.why,dq:ev.dq||[],years:ev.years,summary:ev.summary,location:String(a.location||c.location||""),company:String(a.company||c.company||""),transferableEvidence:String(a.transferableEvidence||c.transferableEvidence||""),evidenceConfidence:String(a.evidenceConfidence||c.evidenceConfidence||""),concerns:Array.isArray(a.concerns)?a.concerns.filter(v=>typeof v==="string"):(c.concerns||[]),pendingAssessment:false})});
+  }
+  S.cands.sort((a,b)=>b.score-a.score);if(p.mode==="new")$("paste").value="";save();go(2);if(typeof renderCvQueue==='function')renderCvQueue();return "Candidate scoring imported.";
+ }
+ if(p.type==="interview_questions"){
+  if(!data||typeof data!=="object"||String(data.candidateId)!==String(p.candidateId)||!isStringArray(data.questions)||data.questions.length<1||data.questions.length>20)throw new Error("Interview results need the requested candidateId and a questions[] array (1–20 questions).");
+  const c=S.cands.find(x=>String(x.id)===String(p.candidateId));if(!c)throw new Error("The target candidate no longer exists in this job.");c.iq=data.questions;save();cands();return "Interview questions imported for "+c.name+".";
+ }
+ if(p.type==="candidate_shortlist"){
+  if(!Array.isArray(data)||!data.length||!p.selectedIds||data.length!==p.selectedIds.length)throw new Error("Shortlist data must provide one pitch for every shortlisted candidate.");
+  const seen=new Set();data.forEach(x=>{if(!x||x.candidateId==null||typeof x.pitch!=="string"||!x.pitch.trim()||!p.selectedIds.includes(String(x.candidateId))||seen.has(String(x.candidateId)))throw new Error("Each shortlist entry needs a unique requested candidateId and a non-empty pitch.");seen.add(String(x.candidateId))});
+  p.selectedIds.forEach(id=>{if(!seen.has(id))throw new Error("Missing shortlist pitch for candidate "+id)});data.forEach(x=>{const c=S.cands.find(y=>String(y.id)===String(x.candidateId));if(c)c.pitch=x.pitch.trim()});save();const P=S.cands.filter(c=>p.selectedIds.includes(String(c.id)));renderShortlist(P);return "Client shortlist pitches imported.";
+ }
+ if(p.type==="outreach_message"){
+  if(!data||typeof data!=="object"||String(data.candidateId)!==String(p.candidateId)||typeof data.message!=="string"||!data.message.trim()||data.language!==p.language)throw new Error("Outreach result must contain the requested candidateId, language and a non-empty message.");
+  const c=S.cands.find(x=>String(x.id)===String(p.candidateId));if(!c)throw new Error("The target candidate no longer exists in this job.");c.msg=data.message.trim();c.lang=data.language;c.tpl=p.templateName||String(data.templateName||"");save();pipe();return "Outreach message imported for "+c.name+".";
+ }
+ throw new Error("Unsupported ChatGPT workflow type: "+p.type);
+}
+function importChatGPTResults(){try{const data=readAIResponse(),message=applyChatGPTData(data);$("aiImportMsg").style.color="var(--ok)";$("aiImportMsg").textContent=message;toast(message);pendingAI=null;setTimeout(()=>{if(!pendingAI){$("aiHandoff").classList.add("hide")}},900)}catch(e){$("aiImportMsg").style.color="var(--lo)";$("aiImportMsg").textContent=e.message||"Could not import this response."}}
+
+$("jd").value=S.jd||"";
+async function extractDocumentText(f){
+ const name=String(f&&f.name||'').toLowerCase();if(!f)throw new Error('Choose a file first.');
+ if(f.size>20*1024*1024)throw new Error('File is larger than 20 MB. Please use a smaller document.');
+ const buf=await f.arrayBuffer();let text='';
+ if(name.endsWith('.pdf')){
+  if(typeof pdfjsLib==='undefined')throw new Error('PDF reader did not load. Check your internet connection and refresh the page.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:buf}).promise;
+  for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+'\n';}
+ }else if(name.endsWith('.docx')){
+  if(typeof mammoth==='undefined')throw new Error('Word document reader did not load. Check your internet connection and refresh the page.');
+  text=(await mammoth.extractRawText({arrayBuffer:buf})).value||'';
+ }else if(name.endsWith('.txt'))text=new TextDecoder().decode(buf);
+ else throw new Error('Unsupported file. Use PDF, Word .docx or TXT. Old .doc files must be resaved as .docx.');
+ text=text.replace(/\u0000/g,'').trim();
+ if(text.length<30)throw new Error('Very little text could be extracted. This may be a scanned/image-only PDF; use an OCR-readable PDF or paste the CV text.');
+ return text;
+}
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$("anm").textContent="Reading "+f.name+"…";
+ try{$("jd").value=await extractDocumentText(f);$("anm").textContent="JD loaded. Preparing ChatGPT prompt…";$("an").click()}catch(x){$("anm").textContent=x.message||"Could not read the file"}};
+function safeCandidateNameFromFilename(filename){
+ return String(filename||'').replace(/\.(pdf|docx)$/i,'').replace(/[._-]+/g,' ').replace(/\b(cv|resume|curriculum vitae|profile|final|updated|202[0-9])\b/ig,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Candidate (name to verify)';
+}
+function renderCvQueue(){
+ const root=$('cvQueue');if(!root)return;
+ const pending=S.cands.filter(c=>c.cvFileName&&c.pendingAssessment);
+ $('cvScoreUploaded').disabled=!pending.length;
+ $('cvScoreUploaded').textContent=pending.length?'Prepare ChatGPT assessment for '+pending.length+' uploaded CV'+(pending.length===1?'':'s'):'No unassessed CVs';
+ root.innerHTML=pending.length?pending.map(c=>`<div class="cv-queue-item"><div class="cv-file-meta"><b>${esc(c.cvFileName)}</b><small>${esc(c.name)} · ${(c.raw||'').length.toLocaleString()} extracted characters · Assessment pending</small></div><button class="btn s" type="button" data-remove-cv="${esc(c.id)}">Remove</button></div>`).join(''):'<div class="sub">No CVs waiting for assessment. Uploaded and assessed CVs will remain in your Candidates list.</div>';
+ root.querySelectorAll('[data-remove-cv]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.removeCv);if(!confirm('Remove this uploaded CV candidate from the current job?'))return;const c=S.cands.find(x=>String(x.id)===id);if(c){S.cands=S.cands.filter(x=>String(x.id)!==id);save();renderCvQueue();cands();toast('CV candidate removed')}});
+}
+async function uploadCandidateCVs(files){
+ if(files.length>10){$('cvMsg').textContent='Please upload up to 10 CVs at a time.';return;}
+ const added=[],failed=[];$('cvMsg').textContent='Reading and extracting '+files.length+' CV(s)…';
+ for(const f of files){
+  try{
+   const body=await extractDocumentText(f);
+   const maxChars=30000,trimmed=body.slice(0,maxChars);
+   const id=String(Date.now()+Math.floor(Math.random()*100000));
+   const provisionalName=safeCandidateNameFromFilename(f.name);
+   S.cands.push({id,name:provisionalName,url:'',headline:'',company:'',score:0,matched:[],missing:[],transferableEvidence:'',evidenceConfidence:'',concerns:[],summary:'CV uploaded. Awaiting contextual assessment against the active job.',why:'Not assessed yet. Use the ChatGPT assessment prompt to evaluate this CV.',years:null,location:'',status:'New',ts:{},history:[],note:'',msg:'',raw:'CV filename: '+f.name+'\nExtracted CV content:\n'+trimmed,cvFileName:f.name,cvTextTruncated:body.length>maxChars,cvImportedAt:Date.now(),pendingAssessment:true,src:'CV upload'});
+   added.push({name:provisionalName,file:f.name,chars:trimmed.length,truncated:body.length>maxChars});
+  }catch(err){failed.push(f.name+': '+(err.message||'Could not read this document'));}
+ }
+ if(added.length){S.cands.sort((a,b)=>b.score-a.score);save();renderCvQueue();cands();}
+ $('cvMsg').textContent=(added.length?'Added '+added.length+' CV(s) as candidate profiles. ':'No candidate profiles were added. ')+(failed.length?'Could not read: '+failed.join(' | '):'Click Prepare ChatGPT assessment to evaluate them against this job.');
+ if(added.length&&added.some(x=>x.truncated))toast('Some CV text was shortened to fit browser storage.');
+}
+$('cvFiles').onchange=async e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)await uploadCandidateCVs(files)};
+$('cvScoreUploaded').onclick=()=>{const pending=S.cands.filter(c=>c.cvFileName&&c.pendingAssessment);if(!S.req||!S.req.must?.length){$('cvMsg').textContent='Save the job requirements first, then assess uploaded CVs against this role.';return}if(!pending.length){$('cvMsg').textContent='Upload at least one CV first.';return}prepareCandidateRescore(pending)};
+renderCvQueue();
+$("rq").onclick=()=>{if(!S.req){$("brm").textContent="Analyze a JD and import its requirements first.";return}
+ const input={jobDescription:(S.jd||"").slice(0,10000),requirements:S.req,client:S.client||"",jobName:S.name||""};
+ const shape=[{name:"",url:"https://...",headline:"",company:"",score:0,years:null,location:"",matched:[],missing:[],transferableEvidence:"",evidenceConfidence:"Medium",concerns:[],why:"",summary:"",raw:""}];
+ beginHandoff("candidate_sourcing","Candidate sourcing prompt","Act as an evidence-led executive recruiter. Research publicly available professional profiles relevant to this role. Use web search when available. Return only real, verifiable people; never invent names, employers, titles, URLs, experience or contact details. Do not filter people out merely because their profiles use different wording from the JD. Consider transferable experience across adjacent sectors, comparable products/solutions, capital equipment, technical or consultative sales, channel/distributor management, full-cycle sales, customer types, market/territory exposure and measurable commercial outcomes. Explain specifically which experience is transferable and why it maps to the role. Distinguish direct evidence from reasonable adjacency and from unknown information. Do not assume skills or credentials that are not evidenced, and do not infer protected characteristics. Score each person 0–100 using the supplied role priorities, not raw keyword count; high scores require strong evidence of essential capabilities, while adjacent-sector candidates may still score well when the underlying work is comparable. Add company where available, matched[], missing[] (true gaps or not evidenced), transferableEvidence, evidenceConfidence ('High', 'Medium' or 'Low'), concerns[], why, summary and raw profile evidence. Return up to 15 relevant candidates. The data field must be an array of candidate objects.",input,shape);
+ $("brm").textContent="Sourcing prompt prepared. Copy it into ChatGPT, then import the candidate JSON."};
+const FONTS={sys:'system-ui,-apple-system,"Segoe UI",sans-serif',inter:'Inter,system-ui,sans-serif',manrope:'Manrope,system-ui,sans-serif',georgia:'Georgia,"Times New Roman",serif',playfair:'"Playfair Display",Georgia,serif',source:'"Source Serif 4",Georgia,serif',mono:'"JetBrains Mono",ui-monospace,monospace'};
+const FN=[['sys','System'],['inter','Inter'],['manrope','Manrope'],['georgia','Georgia'],['playfair','Playfair Display'],['source','Source Serif'],['mono','JetBrains Mono']];
+const D={brand:'Hersey Tran',tag:'JD → sourcing → match % → outreach → pipeline',hf:'georgia',bf:'sys',fs:15,hw:'600',mw:1000,pad:16,gap:14,nav:'pill',r:12,sh:'none',bw:1,bs:'solid',pat:'none',dim:75,tab:'auto',sort:'score',rm:false,mode:'auto',density:'comfortable',navlayout:'top',cardStyle:'bordered',btnSize:'standard',tableDensity:'comfortable',showProfile:true,showMatch:true,showDetails:true,cardOpacity:.72,mustWeight:70,followDays:3,defaultLang:'en',tone:'warm',headerHeight:56,navGap:8,lineHeight:1.52,titleSize:26,letterSpacing:0,inputHeight:42,customStages:[],themes:[],borderColor:'#d9d7d0',borderStyle:'solid',focusWidth:2,overlayColor:'#f6f5f1',bgBlur:0,bgPosition:'center',bgSize:'cover',patternColor:'#1d1c1a',patternOpacity:14,patternSize:20,stageColors:{New:'#64748b',Contacted:'#0f6b5c',Replied:'#2563eb',Interview:'#7c3aed',Offer:'#16a34a',Rejected:'#b3412f'}};
+const CK=['ac','bg','card','tx'],COL=[...CK,'ok','mid','lo'];
+const PRE={'Professional Light':{ac:'#0f6b5c',bg:'#f6f5f1',card:'#ffffff',tx:'#1d1c1a'},'Professional Dark':{ac:'#3fb59f',bg:'#16171a',card:'#202226',tx:'#ecebe6'},Midnight:{ac:'#7c9cff',bg:'#0e1224',card:'#171c35',tx:'#e8ebff'},Rose:{ac:'#c2456b',bg:'#fdf3f5',card:'#ffffff',tx:'#2a1a1f'},Ocean:{ac:'#0b6fa8',bg:'#eef6fa',card:'#ffffff',tx:'#10222e'},Sand:{ac:'#b45f06',bg:'#f3ead8',card:'#fffaf0',tx:'#2b2418'},Forest:{ac:'#2f7d4f',bg:'#f0f5f0',card:'#ffffff',tx:'#17261c'},Executive:{ac:'#1f3a6e',bg:'#f3f4f8',card:'#ffffff',tx:'#14213d',hf:'playfair',r:6},Slate:{ac:'#8ab4ff',bg:'#0f172a',card:'#1e293b',tx:'#e2e8f0',r:10},Mono:{ac:'#111111',bg:'#ffffff',card:'#fafafa',tx:'#111111',r:2,hf:'mono',bf:'mono'},Graphite:{ac:'#9aa4b2',bg:'#20242b',card:'#292f38',tx:'#edf0f4',r:8},'Minimal White':{ac:'#252525',bg:'#ffffff',card:'#ffffff',tx:'#171717',r:4,sh:'none'},'High Contrast':{ac:'#005fcc',bg:'#ffffff',card:'#ffffff',tx:'#000000',r:4,bw:2},'Modern Corporate':{ac:'#2457a7',bg:'#f2f5fa',card:'#ffffff',tx:'#17243a',hf:'inter',bf:'inter',r:10,sh:'soft'}};
+function migT(s){s=Object.assign({},s);if(s.font&&!s.hf)s.hf={serif:'georgia',sans:'sys',mono:'mono'}[s.font]||'georgia';delete s.font;return s}
+let T=Object.assign({},D);try{const savedTheme=migT(JSON.parse(localStorage.getItem('hd_theme')||'{}'));Object.assign(T,savedTheme);if(!Object.prototype.hasOwnProperty.call(savedTheme,'cardOpacity')||Number(savedTheme.cardOpacity)>=.99)T.cardOpacity=.72}catch(e){}
+ALL.jobs.forEach(j=>{j.cands=j.cands||[];j.cands.forEach(c=>{c.matched=Array.isArray(c.matched)?c.matched:[];c.missing=Array.isArray(c.missing)?c.missing:[];c.status=c.status||'New';c.ts=c.ts||{};});j.client=j.client||'';j.name=j.name||'Job'});
+showReq();
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const cv=k=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();return /^#[0-9a-f]{6}$/i.test(v)?v:'#888888'};
+function toast(m,act,fn){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;if(act){const b=document.createElement('button');b.className='btn s';b.textContent=act;b.onclick=()=>{fn();t.remove()};t.appendChild(b)}$('toasts').appendChild(t);setTimeout(()=>t.remove(),act?7000:3500)}
+function ind(m,bad){const e=$('ind');if(e){e.textContent=m;e.className='ind'+(bad?' bad':'')}}
+const copy=async t=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t)}else{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('copy unavailable')}toast('Copied')}catch(e){toast('Copy was blocked. Select the prompt text and press Ctrl+C.')}};
+function svT(){try{localStorage.setItem('hd_theme',JSON.stringify(T))}catch(e){toast('Image too large to save. Try a smaller one.')}}
+function applyT(){const R=document.documentElement,r=R.style,b=document.body.style,st=(k,v)=>v==null||v===''?r.removeProperty(k):r.setProperty(k,v);
+ if(CK.every(k=>T[k])){st('--ac',T.ac);st('--acx',lum(T.ac)>.4?'#111':'#fff');st('--bg',T.bg);st('--card',T.card);st('--tx',T.tx);st('--bd',`color-mix(in srgb,${T.tx} 16%,${T.card})`);st('--mu',`color-mix(in srgb,${T.tx} 60%,${T.bg})`)}else['ac','acx','bg','card','tx','bd','mu'].forEach(k=>r.removeProperty('--'+k));
+ ['ok','mid','lo'].forEach(k=>st('--'+k,T[k]));st('--hf',FONTS[T.hf]);st('--bf',FONTS[T.bf]);st('--fs',T.fs+'px');st('--hw',T.hw);st('--line-height',T.lineHeight||1.52);st('--title-size',(T.titleSize||26)+'px');st('--letter-space',(T.letterSpacing||0)+'px');st('--input-height',(T.inputHeight||42)+'px');st('--mw',T.mw+'px');st('--pad',T.pad+'px');st('--gap',T.gap+'px');st('--header-height',(T.headerHeight||56)+'px');st('--nav-gap',(T.navGap??8)+'px');st('--r',T.r+'px');st('--bw',T.bw+'px');st('--sh',{none:'none',soft:'0 2px 10px rgba(0,0,0,.08)',strong:'0 8px 28px rgba(0,0,0,.22)'}[T.sh]);
+ st('--surface2',T.surface2||T.bg);st('--inputbg',T.inputbg||T.bg);st('--navbg',T.navbg||T.bg);st('--mu',T.mu||`color-mix(in srgb,var(--tx) 60%,var(--bg))`);st('--link',T.link||T.ac);st('--focus',T.focus||T.ac);st('--focus-width',(T.focusWidth||2)+'px');st('--bd',T.borderColor||`color-mix(in srgb,var(--tx) 16%,var(--card))`);st('--section-gap',(T.sectionGap||T.gap)+'px');st('--row-pad',T.tableDensity==='compact'?'4px':T.tableDensity==='spacious'?'11px':'7px');st('--card-opacity',((T.cardOpacity??1)*100)+'%');
+ R.dataset.nav=T.nav;R.dataset.bs=T.bs;R.dataset.borderstyle=T.borderStyle||'solid';if(T.rm)R.dataset.rm='1';else delete R.dataset.rm;
+ R.dataset.theme=T.mode==='light'?'light':T.mode==='dark'?'dark':'auto';
+ R.dataset.density=T.density||'comfortable';R.dataset.navlayout=T.navlayout||'top';R.dataset.cardstyle=T.cardStyle||'bordered';R.dataset.btnsize=T.btnSize||'standard';
+ const pColor=T.patternColor||T.tx||'#1d1c1a',pOpacity=Math.max(0.02,Math.min(.5,(Number(T.patternOpacity)||14)/100)),pSize=Math.max(8,Number(T.patternSize)||20);
+ const pMix=`color-mix(in srgb,${pColor} ${Math.round(pOpacity*100)}%,transparent)`;
+ const bgImages=[],bgPositions=[],bgSizes=[],bgRepeats=[];
+ // Pattern layers sit above photos; image, opacity, scale and position remain independent.
+ if(T.pat==='dots'){bgImages.push(`radial-gradient(${pMix} 1px,transparent 1.5px)`);bgPositions.push('0 0');bgSizes.push(`${pSize}px ${pSize}px`);bgRepeats.push('repeat')}
+ else if(T.pat==='grid'){bgImages.push(`linear-gradient(${pMix} 1px,transparent 1px)`,`linear-gradient(90deg,${pMix} 1px,transparent 1px)`);bgPositions.push('0 0','0 0');bgSizes.push(`${pSize}px ${pSize}px`,`${pSize}px ${pSize}px`);bgRepeats.push('repeat','repeat')}
+ else if(T.pat==='diagonal'){bgImages.push(`repeating-linear-gradient(135deg,${pMix} 0 1px,transparent 1px ${Math.max(4,Math.round(pSize/2))}px)`);bgPositions.push('0 0');bgSizes.push('auto');bgRepeats.push('repeat')}
+ if(T.img){const op=Math.max(0,Math.min(95,Number(T.dim??75)))/100,oc=T.overlayColor||T.bg||'#f6f5f1';bgImages.push(`linear-gradient(color-mix(in srgb,${oc} ${Math.round(op*100)}%,transparent),color-mix(in srgb,${oc} ${Math.round(op*100)}%,transparent))`,`url("${T.img}")`);bgPositions.push('center',T.bgPosition||'center');bgSizes.push('cover',T.bgSize||'cover');bgRepeats.push('no-repeat','no-repeat')}
+ st('--workspace-bg',bgImages.length?bgImages.join(','):'none');st('--workspace-bg-position',bgPositions.length?bgPositions.join(','):'center');st('--workspace-bg-size',bgSizes.length?bgSizes.join(','):'cover');st('--workspace-bg-repeat',bgRepeats.length?bgRepeats.join(','):'no-repeat');st('--bg-blur',(Number(T.bgBlur)||0)+'px');
+ b.backgroundColor='var(--bg)';b.backgroundImage='none';
+ $('brand').textContent=T.brand||'Headhunter Desk';$('tag').textContent=T.tag||'';document.title=(T.brand?T.brand+' · ':'')+'Headhunter Desk';
+ const lg=$('logo');if(T.logo){lg.src=T.logo;lg.classList.remove('hide')}else lg.classList.add('hide')}
+const OPT=(a,b)=>a.map(x=>[x,b?b[x]:x]);
+const SEC={
+ Themes:[],
+ Colors:[['ac','Primary accent','color'],['bg','Application background','color'],['card','Card background','color'],['surface2','Secondary surface','color'],['inputbg','Input background','color'],['navbg','Navigation background','color'],['tx','Primary text','color'],['mu','Secondary text','color'],['link','Link color','color'],['ok','Success / high match','color'],['mid','Warning / medium match','color'],['lo','Danger / low match','color'],['focus','Focus outline','color'],['borderColor','Border / outline color','color']],
+ Typography:[['hf','Heading font','select',FN],['bf','Body font','select',FN],['fs','Base text size','range',[13,19,1,'px']],['titleSize','Workspace title size','range',[20,34,1,'px']],['hw','Heading weight','select',[['400','Regular'],['600','Semibold'],['700','Bold']]],['lineHeight','Line height','range',[1.3,1.8,.05,'']],['letterSpacing','Letter spacing','range',[-.5,1,.1,'px']]],
+ Layout:[['mode','Appearance mode','select',[['auto','Follow system'],['light','Light'],['dark','Dark']]],['mw','Content width','range',[760,1500,20,'px']],['pad','Card padding','range',[8,30,2,'px']],['gap','Space between cards','range',[6,32,2,'px']],['sectionGap','Space between sections','range',[6,36,2,'px']],['headerHeight','Header height','range',[44,88,2,'px']],['navGap','Navigation spacing','range',[2,16,1,'px']],['density','Workspace density','select',[['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']]],['navlayout','Navigation layout','select',[['top','Top navigation'],['compact','Compact top navigation']]],['nav','Navigation style','select',[['pill','Pills'],['line','Underline'],['flat','Flat']]]],
+ Components:[['r','Corner radius','range',[0,24,1,'px']],['sh','Card shadow','select',[['none','Flat'],['soft','Soft'],['strong','Elevated']]],['bw','Border width','range',[0,3,1,'px']],['borderStyle','Outline style','select',[['solid','Solid outline'],['dashed','Dashed outline'],['none','No outline']]],['focusWidth','Keyboard focus outline width','range',[1,4,1,'px']],['bs','Button style','select',[['solid','Filled'],['soft','Soft'],['outline','Outline']]],['cardStyle','Card appearance','select',[['bordered','Bordered'],['flat','Flat'],['elevated','Elevated']]],['btnSize','Button size','select',[['compact','Compact'],['standard','Standard']]],['tableDensity','Table density','select',[['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']]],['inputHeight','Input height','range',[34,52,2,'px']],['cardOpacity','Card opacity (lower = more transparent)','range',[.25,1,.05,'%']]]
+ ,Background:[['dim','Image overlay strength','range',[0,95,5,'%']],['overlayColor','Image overlay color','color'],['bgBlur','Background image blur','range',[0,12,1,'px']],['bgPosition','Image position','select',[['center','Center'],['top','Top'],['bottom','Bottom'],['left','Left'],['right','Right']]],['bgSize','Image sizing','select',[['cover','Cover'],['contain','Contain']]],['pat','Background pattern','select',[['none','None'],['dots','Dots'],['grid','Grid'],['diagonal','Diagonal lines']]],['patternColor','Pattern color','color'],['patternOpacity','Pattern strength','range',[2,35,1,'%']],['patternSize','Pattern spacing','range',[8,48,2,'px']]],
+ Branding:[['brand','Workspace name','text'],['tag','Subtitle / description','text']],
+ Workspace:[['mustWeight','Must-have scoring weight','range',[40,90,5,'%']],['followDays','Default follow-up interval','range',[1,14,1,' days']],['defaultLang','Default outreach language','select',[['en','English'],['vi','Vietnamese']]],['tone','Default outreach tone','select',[['warm','Warm and natural'],['direct','Direct and concise'],['formal','Professional and formal']]],['sort','Default candidate order','select',[['score','Best match'],['name','Name A–Z'],['new','Newest']]],['showProfile','Show profile links','toggle'],['showMatch','Show match breakdown','toggle'],['showDetails','Show extended candidate details','toggle'],['tab','Open on','select',[['auto','Smart (where I left off)'],['0','1 · JD'],['2','3 · Candidates'],['3','4 · Pipeline'],['4','5 · Board'],['6','Dashboard']]],['rm','Reduce motion','toggle']],
+ Data:[]
+};
+let SECT='Themes',studioSnapshot=null;
+function ctl([k,l,t,o]){const v=T[k]??(t==='color'?cv(k):'');let h;
+ if(t==='color')h=`<div class="row"><input type='color' data-k='${k}' value='${/^#[0-9a-f]{6}$/i.test(v)?v:'#888888'}'><code style="display:inline-block">${esc(v)}</code></div>`;
+ else if(t==='range')h=`<div class='rg'><input type='range' data-k='${k}' data-u='${o[3]}' min='${o[0]}' max='${o[1]}' step='${o[2]}' value='${v}'><output>${v}${o[3]}</output></div>`;
+ else if(t==='select')h=`<select data-k='${k}'>${o.map(([a,b])=>`<option value='${a}'${String(v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ else if(t==='toggle')h=`<input type='checkbox' data-k='${k}'${v?' checked':''} style='width:auto'>`;
+ else h=`<input data-k='${k}' value='${esc(v)}'>`;
+ return `<label class='fld'><span class='sub'>${l}</span>${h}</label>`}
+const upl=(u,l,has,rm)=>`<div class='fld'><span class='sub'>${l}</span><div class='row'><label class='btn s'>${has?'Replace':'Upload'}<input type='file' accept='image/*' data-up='${u}' hidden></label>${has?`<button class='btn s' data-act='${rm}'>Remove</button>`:''}</div></div>`;
+function renderStudio(){let b='';
+ if(SECT==='Themes'){
+  const saved=Array.isArray(T.themes)?T.themes:[];
+  b=`<h3>Built-in themes</h3><div class='pgrid'>${Object.keys(PRE).map(k=>`<button class='pre theme-tile' data-p='${k}'><span class='theme-swatches'><i style='background:${PRE[k].ac}'></i><i style='background:${PRE[k].bg}'></i><i style='background:${PRE[k].tx}'></i></span><span>${k}</span></button>`).join('')}</div>
+  <div class="studio-preview"><b>Live preview</b><div class="sample" style="margin-top:8px"><div class="row"><b>${esc(T.brand||'Headhunter Desk')}</b><span class="chip">Preview candidate</span></div><p class="sub">A realistic preview of your current colors, typography and component styling.</p><button class="btn">Primary action</button> <button class="btn s">Secondary action</button></div></div>
+  <div class="row"><button class="btn" data-act="saveTheme">Save current as theme</button><button class="btn s" data-act="undoTheme">Undo last change</button><button class="btn s" data-act="resetAll">Reset to original</button></div>
+  <h3 style="margin-top:18px">Your saved themes</h3>${saved.length?saved.map((x,i)=>`<div class="row" style="margin:7px 0"><span style="flex:1">${esc(x.name||'Custom theme '+(i+1))}</span><button class="btn s" data-use-theme="${i}">Apply</button><button class="btn s" data-dup-theme="${i}">Duplicate</button><button class="btn s" data-ren-theme="${i}">Rename</button><button class="btn s" data-del-theme="${i}">Delete</button></div>`).join(''):'<p class="sub">No saved themes yet. Save your current appearance to build a personal theme library.</p>'}
+  <div class="row" style="margin-top:10px"><button class="btn s" data-act="te">Export active theme</button><label class="btn s">Import theme<input type="file" accept=".json" data-up="ti" hidden></label><button class="btn s" data-auto>Follow system appearance</button></div>`;
+ }else if(SECT==='Data'){
+  const tr=ALL.trash||[];b=`<p class='sub'>Your recruitment records and theme settings stay in this browser. Export backups regularly.</p><div class='row'><button class='btn' data-act='bk'>⬇ Export backup</button><label class='btn s'>Restore backup<input type='file' accept='.json' data-up='rs' hidden></label></div><h3 style='margin-top:16px'>Recently deleted jobs</h3>${tr.length?tr.map(j=>`<div class='row' style='margin:4px 0'><span style='flex:1'>${esc(j.name)} <span class='sub'>${(j.cands||[]).length} candidates</span></span><button class='btn s' data-rj='${j.id}'>Restore</button></div>`).join(''):"<span class='sub'>Nothing deleted.</span>"}`;
+ }else{
+  b=SEC[SECT].map(ctl).join('');
+  if(SECT==='Background')b+=upl('img','Background image',T.img,'rimg')+`<p class="sub">Pattern layers remain visible over uploaded photos. Adjust image overlay, blur, position, size and pattern independently. Images are resized before saving; compressed images under 1 MB work best.</p><div class="studio-preview"><b>Background preview</b><div class="sample bg-preview-sample" style="margin-top:8px;min-height:80px;background-image:var(--workspace-bg);background-position:var(--bg-position);background-size:cover"><b>Headhunter Desk</b><div class="sub">Pattern and photo preview</div></div></div>`;
+  if(SECT==='Branding')b+=upl('logo','Workspace logo',T.logo,'rlogo');
+  if(SECT==='Workspace')b+=`<h3 style="margin-top:16px">Pipeline stage colors</h3>${ST.map(st=>`<label class="fld"><span class="sub">${esc(st)}</span><input type="color" data-stage-color="${esc(st)}" value="${(T.stageColors||{})[st]||'#64748b'}"></label>`).join('')}<p class="sub">Scoring weights apply to future ChatGPT scoring prompts. Existing candidate scores are not silently recalculated; use Re-score when you want to update them.</p><p class="sub">Must-have: ${T.mustWeight||70}% · Nice-to-have: ${100-(T.mustWeight||70)}%</p>`;
+ }
+ $('set').innerHTML=`<div class='row' style='justify-content:space-between'><div><h3 style='margin:0'>Theme &amp; Workspace Studio</h3><span class="sub">Changes preview immediately and save locally.</span></div><button class='btn s' id='sx'>Close ✕</button></div><div class='stabs'>${Object.keys(SEC).map(s=>`<button class='btn s${s===SECT?' on':''}' data-sec='${s}'>${s}</button>`).join('')}</div>${b}<div class="studio-actions row"><button class="btn s" data-reset-section>Reset section</button><button class="btn s" data-act="cancelStudio">Cancel changes</button><span class="ind">Saved locally</span></div>`;
+}
+function openS(o){const opening=$('set').classList.contains('hide')&&o;if(opening)studioSnapshot=JSON.parse(JSON.stringify(T));$('set').classList.toggle('hide',!o);if(o)renderStudio()}
+let lastThemeState=null;
+function setK(k,v){lastThemeState=JSON.parse(JSON.stringify(T));if(CK.includes(k))CK.forEach(x=>{T[x]=T[x]||cv(x)});if(['borderColor','overlayColor','patternColor','focus'].includes(k)&&!/^#[0-9a-f]{6}$/i.test(String(v)))return;if(k==='cardOpacity')v=Math.max(.25,Math.min(1,Number(v)));if(k==='patternOpacity')v=Math.max(2,Math.min(35,Number(v)));if(k==='patternSize')v=Math.max(8,Math.min(48,Number(v)));if(k==='mustWeight')v=Math.max(40,Math.min(90,Number(v)));T[k]=v;applyT();svT();updateWeightLabels();const st=$('set').querySelector('.studio-actions .ind');if(st)st.textContent='Saved locally';}
+function shrink(f,mx,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(mx<400?'image/png':'image/jpeg',q))};i.onerror=no;i.src=u})}
+function dl(name,data,mime='application/json'){try{const blob=data instanceof Blob?data:new Blob([data],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){toast('The browser could not start the download.')}}
+async function impT(f){try{const o=JSON.parse(await f.text()),s=migT(o.theme||o);Object.keys(s).forEach(k=>{if(k in D||COL.includes(k)||k==='img'||k==='logo')T[k]=s[k]});applyT();svT();renderStudio();toast('Theme imported')}catch(e){toast('That is not a valid theme file.')}}
+async function restore(f){try{const o=JSON.parse(await f.text()),h=o.hd1||o;if(!h||!Array.isArray(h.jobs)||!h.jobs.length)throw 0;const prev=JSON.stringify(ALL);ALL=Object.assign({cur:null,tpl:[]},h);ALL.tpl=ALL.tpl||[];ALL.jobs.forEach(j=>{j.cands=j.cands||[];j.cands.forEach(c=>{c.matched=Array.isArray(c.matched)?c.matched:[];c.missing=Array.isArray(c.missing)?c.missing:[];c.status=c.status||'New';c.ts=c.ts||{};});j.client=j.client||'';j.name=j.name||'Job'});S=ALL.jobs.find(j=>j.id===ALL.cur)||ALL.jobs[0];ALL.cur=S.id;if(o.hd_theme)Object.assign(T,migT(o.hd_theme));applyT();svT();save();openJob(S);renderStudio();toast('Backup restored ('+ALL.jobs.length+' jobs)','Undo',()=>{ALL=JSON.parse(prev);S=ALL.jobs.find(j=>j.id===ALL.cur)||ALL.jobs[0];save();openJob(S)})}catch(e){toast('That file is not a valid Headhunter Desk backup.')}}
+function delJob(id){const j=ALL.jobs.find(x=>String(x.id)===id);if(!j||ALL.jobs.length<2)return;ALL.jobs=ALL.jobs.filter(x=>x!==j);ALL.trash=[Object.assign({},j),...(ALL.trash||[])].slice(0,10);openJob(ALL.jobs.includes(S)?S:ALL.jobs[0],6);toast('Job moved to Recently deleted','Undo',()=>restoreJob(String(j.id)))}
+function restoreJob(id){const t=(ALL.trash||[]).find(x=>String(x.id)===id);if(!t)return;ALL.trash=ALL.trash.filter(x=>x!==t);ALL.jobs.push(t);save();jsel();if(TAB===6)jobs();if(!$('set').classList.contains('hide'))renderStudio()}
+function delCand(id){const c=S.cands.find(x=>String(x.id)===id);if(!c)return;S.cands=S.cands.filter(x=>x!==c);S.rm=(S.rm||[]).concat(id);save();cands();toast('Candidate removed','Undo',()=>{S.cands.push(c);S.rm=S.rm.filter(x=>x!==id);save();cands()})}
+const CF={q:'',st:'',min:0,sort:null,src:''};
+function viewC(){const q=CF.q.toLowerCase(),s=CF.sort||T.sort||'score',L=S.cands.filter(c=>(!CF.st||c.status===CF.st)&&(!CF.src||(c.src||'Manual')===CF.src)&&c.score>=CF.min&&(!q||[c.name,c.headline,c.company,c.location,c.summary,c.note,(c.matched||[]).join(' '),(c.missing||[]).join(' ')].join(' ').toLowerCase().includes(q)));return L.sort(s==='name'?(a,b)=>a.name.localeCompare(b.name):s==='new'?(a,b)=>Number(b.id)-Number(a.id):s==='experience'?(a,b)=>(b.years||0)-(a.years||0):s==='followup'?(a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')):(a,b)=>b.score-a.score)}
+function badge(){const b=$('nav').children[4];if(!b)return;const td=ymd(Date.now()),n=ALL.jobs.flatMap(j=>j.cands).filter(c=>c.status!=='Rejected'&&c.status!=='Offer'&&((c.due&&c.due<=td)||(c.status==='Replied'&&!c.ack))).length;b.textContent='5 · Board'+(n?' ('+n+')':'')}
+$('setb').onclick=()=>openS($('set').classList.contains('hide'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openS(0);$('aiHandoff').classList.add('hide')}});
+function handleStudioControl(e){const t=e.target;if(!t||!t.dataset)return;
+ if(t.type==='file'){const f=t.files&&t.files[0],u=t.dataset.up;t.value='';if(!f)return;if(u==='img')shrink(f,1600,.8).then(x=>{T.img=x;applyT();svT();renderStudio()}).catch(()=>toast('Could not read that image.'));else if(u==='logo')shrink(f,256,.9).then(x=>{T.logo=x;applyT();svT();renderStudio()}).catch(()=>toast('Could not read that image.'));else if(u==='rs')restore(f);else if(u==='ti')impT(f);return}
+ if(t.dataset.stageColor){T.stageColors=T.stageColors||{};T.stageColors[t.dataset.stageColor]=t.value;applyT();svT();return}
+ const k=t.dataset.k;if(!k)return;const v=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value;setK(k,v);
+ if(t.type==='range'){const o=t.parentNode.querySelector('output');if(o)o.textContent=(t.dataset.k==='cardOpacity'?Math.round(v*100):v)+(t.dataset.u||'')}
+ const colorCode=t.parentNode.querySelector('code');if(t.type==='color'&&colorCode)colorCode.textContent=v;
+}
+$('set').addEventListener('input',handleStudioControl);$('set').addEventListener('change',handleStudioControl);
+$('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='sx')return openS(0);
+ if(d.sec){SECT=d.sec;return renderStudio()}
+ if(d.p){lastThemeState=JSON.parse(JSON.stringify(T));const keep={brand:T.brand,tag:T.tag,logo:T.logo,themes:T.themes};Object.assign(T,PRE[d.p],keep);T.surface2=PRE[d.p].bg;T.inputbg=PRE[d.p].bg;T.navbg=PRE[d.p].bg;T.link=PRE[d.p].ac;T.focus=PRE[d.p].ac;delete T.mu;applyT();svT();return renderStudio()}
+ if(d.auto!==undefined){T.mode='auto';COL.forEach(k=>delete T[k]);applyT();svT();return renderStudio()}
+ if(d.resetSection!==undefined){const keys=(SEC[SECT]||[]).map(x=>x[0]);keys.forEach(k=>{if(k in D)T[k]=D[k];else delete T[k]});applyT();svT();return renderStudio()}
+ if(d.useTheme!=null){const x=T.themes[+d.useTheme];if(x){lastThemeState=JSON.parse(JSON.stringify(T));const themes=T.themes;T=Object.assign({},D,x.settings,{themes});applyT();svT();renderStudio();toast('Theme applied')}return}
+ if(d.dupTheme!=null){const x=T.themes[+d.dupTheme];if(x){const cp=JSON.parse(JSON.stringify(x));cp.name=(x.name||'Theme')+' copy';T.themes.push(cp);svT();renderStudio()}return}
+ if(d.renTheme!=null){const x=T.themes[+d.renTheme],n=prompt('Rename theme',x&&x.name||'Custom theme');if(n&&n.trim()){x.name=n.trim();svT();renderStudio()}return}
+ if(d.delTheme!=null){const x=T.themes[+d.delTheme];if(x&&confirm('Delete saved theme "'+(x.name||'Custom theme')+'"?')){T.themes.splice(+d.delTheme,1);svT();renderStudio()}return}
+ if(d.act==='saveTheme'){const n=prompt('Name this theme','My Headhunter Desk theme');if(n&&n.trim()){T.themes=T.themes||[];const settings=JSON.parse(JSON.stringify(T));delete settings.themes;T.themes.push({name:n.trim(),settings});svT();renderStudio();toast('Theme saved')}return}
+ if(d.act==='undoTheme'){if(lastThemeState){T=lastThemeState;lastThemeState=null;applyT();svT();renderStudio()}else toast('No recent change to undo');return}
+ if(d.act==='resetAll'){if(confirm('Reset appearance and workspace preferences to defaults? Recruitment records will not be changed.')){T=Object.assign({},D);applyT();svT();renderStudio()}return}
+ if(d.act==='cancelStudio'){if(studioSnapshot){T=studioSnapshot;applyT();svT();studioSnapshot=null;renderStudio();toast('Studio changes reverted')}return}
+ if(d.rj)return restoreJob(d.rj);
+ if(d.act==='bk')return dl('headhunter-backup-'+ymd(Date.now())+'.json',JSON.stringify({v:2,hd1:ALL,hd_theme:T}));
+ if(d.act==='te')return dl('headhunter-theme-'+ymd(Date.now())+'.json',JSON.stringify({v:3,theme:T}));
+ if(d.act==='rimg'){delete T.img}else if(d.act==='rlogo'){delete T.logo}
+ applyT();svT();renderStudio()};
+applyT();
+function prepareJDAnalysis(){S.jd=$("jd").value.trim();if(!S.jd){$("anm").textContent="Paste or upload a job description first.";$("jd").focus();return}maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));save();
+ const shape={titles:["Sales Manager","Regional Sales Manager"],must:["Regional sales management","Business development"],nice:["Channel development"],location:"",seniority:""};
+ const jdInstructions=[
+  "Analyze the job description as an experienced recruitment consultant. Extract the role's core hiring criteria without inventing requirements. Use concise, searchable skill and experience phrases, retaining important industry terminology.",
+  "Separate essential requirements from preferred requirements. Include up to 6 likely job-title synonyms, 6–10 must-have requirements, up to 6 nice-to-have requirements, location and seniority/experience. Keep requirements specific to the supplied role; do not add assumptions.",
+  "",
+  "Return NORMAL READABLE TEXT, NOT JSON. Use these exact section headings, with one item per bullet line:",
+  "Job titles / synonyms:",
+  "- ...",
+  "Must-have requirements:",
+  "- ...",
+  "Nice-to-have requirements:",
+  "- ...",
+  "Location: ...",
+  "Seniority / experience: ...",
+  "Do not add commentary."
+ ].join("\n");
+ beginHandoff("jd_requirements","Job description analysis prompt",jdInstructions,{jobDescription:S.jd,jobName:S.name||"",client:S.client||""},shape);
+ $("anm").textContent="Analysis prompt prepared. Copy it into ChatGPT, then paste its normal text answer below."}
+$("an").onclick=prepareJDAnalysis;$("an2").onclick=prepareJDAnalysis;
+const q=a=>a.map(x=>'"'+x+'"').join(" OR ");
+function srcs(){const r=S.req;const g=$("srcs");if(!r){g.innerHTML='<div class="card">Analyze a JD first.</div>';return}
+ const t=q(r.titles.slice(0,6)),loc=r.location?' "'+r.location+'"':"";
+ const baseTerms=[...(r.must||[]),...(r.nice||[])].slice(0,8);
+ const expanded=new Set(baseTerms);
+ const add=(rx,terms)=>{if(baseTerms.some(v=>rx.test(v)))terms.forEach(v=>expanded.add(v))};
+ add(/irrigat|water management|slurry|agricultural machin|farm machin|capital equipment/i,["irrigation systems","water management","fluid handling","agricultural equipment","capital equipment","pumping systems","farm machinery"]);
+ add(/distribut|dealer|channel partner|channel management/i,["distributor management","dealer network","channel partner","indirect sales","channel development","reseller management"]);
+ add(/regional sales|business development|market develop|territory/i,["territory management","market expansion","regional business development","commercial growth","new market development"]);
+ add(/consultative|solution.?based|technical sales|negotiation/i,["consultative selling","solution sales","technical sales","project sales","capital equipment sales"]);
+ add(/commercial farm|horticultur|agribusiness|agricultur/i,["agribusiness","commercial agriculture","horticulture","agricultural enterprises","farm management"]);
+ const terms=[...expanded].slice(0,18),skills=terms.map(x=>'"'+x+'"').join(" OR "),core=baseTerms.slice(0,5).map(x=>'"'+x+'"').join(" OR ");
+ const S2=[["LinkedIn (via Google) — broader transferable-fit search",`site:linkedin.com/in (${t}) (${skills})${loc}`,"https://www.google.com/search?q="],
+ ["Agriculture / equipment adjacent sectors",`site:linkedin.com/in (${t}) ("agricultural equipment" OR "irrigation" OR "water management" OR "industrial equipment" OR "capital equipment" OR "fluid handling")${loc}`,"https://www.google.com/search?q="],
+ ["Boolean string for LinkedIn Recruiter / Sales Nav",`(${t}) AND (${skills})`,null],
+ ["Resumes & CVs (PDF)",`filetype:pdf (resume OR CV) (${t}) (${skills})${loc}`,"https://www.google.com/search?q="],
+ ["Transferable commercial / channel sales profiles",`(${t}) ("channel sales" OR "distributor management" OR "dealer network" OR "technical sales" OR "solution sales" OR "territory management")${loc}`,"https://www.google.com/search?q="],
+ ["Other boards (TopCV, VietnamWorks, Xing…)",`(site:topcv.vn OR site:vietnamworks.com OR site:xing.com OR site:indeed.com) (${t}) (${core||skills})${loc}`,"https://www.google.com/search?q="]];
+ g.innerHTML=S2.map((s,i)=>`<div class="src"><b>${esc(s[0])}</b><code>${esc(s[1])}</code>${s[2]?`<a class="btn s" target="_blank" rel="noopener" href="${s[2]+encodeURIComponent(s[1])}" style="text-decoration:none;display:inline-block">Open search ↗</a> `:""}<button class="btn s" data-c="${i}">Copy</button></div>`).join("");
+ g.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{copy(S2[b.dataset.c][1])})}
+
+const col=s=>s>=75?"var(--ok)":s>=50?"var(--mid)":"var(--lo)";
+$("flt").innerHTML='<option value="">All stages</option>'+ST.map(s=>`<option>${s}</option>`).join("");$("flt").onchange=()=>pipe();
+let TAB=0;const SEL=new Set(),$$=s=>[...document.querySelectorAll(s)],ymd=d=>{if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},srcOf=(u,raw='')=>/CV uploaded:/i.test(raw)?'CV upload':/linkedin/i.test(u)?'LinkedIn':/github/i.test(u)?'GitHub':u?'Web':'Manual';
+const NT=['5 · Board','6 · Stats','Dashboard'];NT.forEach((t,i)=>{tabs.push(t);const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i+4);$('nav').appendChild(b)});
+function go(i){TAB=i;document.body.classList.remove('sl');tabs.forEach((_,k)=>{$('t'+k).classList.toggle('hide',k!==i);$('nav').children[k].classList.toggle('on',k===i)});const f=[null,srcs,cands,pipe,board,stats,jobs][i];f&&f()}
+function setStatus(c,s){if(c.status!==s){c.history=Array.isArray(c.history)?c.history:[];c.history.push({from:c.status||'New',to:s,at:Date.now()})}c.status=s;c.ts=c.ts||{};c.ack=false;if(s==='Rejected')c.ts.Rejected=c.ts.Rejected||Date.now();else ST.slice(1,ST.indexOf(s)+1).forEach(x=>{c.ts[x]=c.ts[x]||Date.now()});if(s==='Contacted'&&!c.due)c.due=ymd(Date.now()+(Number(T.followDays)||3)*864e5)}
+function roleTitleFromJD(text,req){
+ const source=String(text||'').replace(/\u00a0/g,' ').replace(/[\t ]+/g,' ').replace(/\s*\n\s*/g,' ').trim();
+ const clean=v=>String(v||'').replace(/\s+/g,' ').replace(/^[\s:–—-]+|[\s:–—-]+$/g,'').replace(/[|•▪]+$/g,'').trim();
+ const stop=/(?=\s+(?:Our\s+Client|About\s+(?:the\s+)?Client|Location\s*:|Key\s+Responsibilities|Experience\s+Requirements|Qualifications?\s*&?\s*Skills|Job\s+Summary|Company\s+Overview)\b|$)/i;
+ const patterns=[
+  /(?:JOB\s+DESCRIPTION|JOB\s+TITLE|POSITION\s+TITLE|ROLE\s+TITLE)\s*[:–—-]?\s*(.{3,140}?)(?=\s+(?:Our\s+Client|About\s+(?:the\s+)?Client|Location\s*:|Key\s+Responsibilities|Experience\s+Requirements|Qualifications?\s*&?\s*Skills|Job\s+Summary|Company\s+Overview)\b|$)/i,
+  /(?:POSITION|ROLE)\s*[:–—-]\s*(.{3,120}?)(?=\s+(?:Our\s+Client|Location|Key\s+Responsibilities|Experience\s+Requirements|Qualifications)\b|$)/i
+ ];
+ for(const re of patterns){const m=source.match(re);if(m){const title=clean(m[1].split(stop)[0]);if(title.length>=4&&title.length<=100)return title}}
+ // Some JDs put the role name immediately before the words "JOB DESCRIPTION".
+ const before=source.match(/(?:^|\s)([A-Z][A-Za-z&/,'() ]{2,65}(?:Manager|Director|Head|Lead|Engineer|Consultant|Executive|Specialist|Representative)(?:\s*[–—-]\s*[A-Za-z&/,'() ]{2,45})?)\s+JOB\s+DESCRIPTION\b/i);
+ if(before){const title=clean(before[1]);if(title.length>=4&&title.length<=100)return title}
+ // Fall back to the first ChatGPT-extracted title, which is normally the canonical role name.
+ const candidates=(req&&Array.isArray(req.titles)?req.titles:[]).map(clean).filter(Boolean);
+ if(candidates.length)return candidates[0];
+ // Final fallback: recognize a clear title heading in the opening section without using company/location metadata.
+ const first=source.slice(0,500);
+ const m=first.match(/\b((?:Senior |Regional |Area |National |International |Country |Territory )?(?:Sales|Business Development|Commercial|Operations|Marketing|Finance|HR|Human Resources|Engineering|Project|Product|Account|Technical|Service|Supply Chain)\s+(?:Manager|Director|Head|Lead|Executive|Specialist|Engineer|Consultant))(?:\s*[–—-]\s*([A-Za-z][A-Za-z &/()]{1,45}))?/i);
+ return m?clean(m[0]):'';
+}
+function maybeNameJobFromRole(title){
+ const n=String(S.name||'').trim();
+ const generic=!n||/^Job\s*#?\s*\d+$/i.test(n)||/^(?:untitled|new job|new role|recruitment project)$/i.test(n);
+ if(!title||!generic)return false;
+ const next=String(title).replace(/\s+/g,' ').trim().slice(0,90);
+ if(!next||next===n)return false;
+ S.name=next;
+ if(typeof jsel==='function')jsel();
+ save();
+ const header=$('jobNameStatus');if(header)header.textContent='Role detected';
+ return true;
+}
+function jsel(){$('js').innerHTML=ALL.jobs.map(j=>`<option value='${j.id}'${j===S?' selected':''}>${esc(j.name)}${j.client?' · '+esc(j.client):''}</option>`).join('')}
+$('jd').addEventListener('blur',()=>{const text=$('jd').value.trim();if(!text)return;S.jd=text;maybeNameJobFromRole(roleTitleFromJD(text,S.req));});
+let jdNameTimer=null;
+$('jd').addEventListener('input',()=>{if(jdNameTimer)clearTimeout(jdNameTimer);jdNameTimer=setTimeout(()=>{const text=$('jd').value.trim();if(!text)return;S.jd=text;maybeNameJobFromRole(roleTitleFromJD(text,S.req));save()},250)});
+function openJob(j,t){S=j;SEL.clear();ALL.cur=j.id;save();$('jd').value=S.jd||'';showReq();jsel();if(typeof renderCvQueue==='function')renderCvQueue();go(t??(S.req?2:0))}
+$('js').onchange=()=>{const j=ALL.jobs.find(x=>String(x.id)===$('js').value);if(j)openJob(j,TAB)};
+function updateWeightLabels(){const m=Math.max(0,Math.min(100,Number(T.mustWeight??70)));if($('mustWeightLabel'))$('mustWeightLabel').textContent=m;if($('niceWeightLabel'))$('niceWeightLabel').textContent=100-m}
+function showReq(){const r=S.req||{},w=r.w||{};updateWeightLabels();$('req').classList.remove('hide');$('r_titles').value=(r.titles||[]).join(', ');$('r_must').value=(r.must||[]).map(x=>w[x]>1?x+'*'+w[x]:x).join(', ');$('r_nice').value=(r.nice||[]).join(', ');$('r_loc').value=r.location||'';$('r_sen').value=r.seniority||'';$('dq_l').checked=!!(S.dq&&S.dq.loc);$('dq_y').value=(S.dq&&S.dq.years)||'';
+ const has=!!((r.titles||[]).length||(r.must||[]).length||(r.nice||[]).length||r.location||r.seniority);$('reqState').textContent=has?'Requirements available':'Not analyzed yet';$('reqHint').textContent=has?'Review the extracted requirements and adjust titles, skills, location or experience before sourcing.':'These fields are ready for editing. Analyze the job description with ChatGPT above to fill them automatically, or enter the requirements yourself.';$('reqFeedback').textContent=''}
+$('sv').onclick=()=>{const w={},titles=list($('r_titles').value),must=list($('r_must').value).map(x=>{const m=x.match(/^(.*?)\s*\*\s*(\d)$/);if(m){w[m[1].trim()]=+m[2];return m[1].trim()}return x}),nice=list($('r_nice').value);if(!titles.length&&!must.length){$('reqFeedback').textContent='Add at least one job title or must-have requirement before continuing.';$('r_titles').focus();return}S.req={titles,must,nice,location:$('r_loc').value.trim(),seniority:$('r_sen').value.trim(),w};S.dq={loc:$('dq_l').checked,years:Math.max(0,+$('dq_y').value||0)};maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));jsel();$('reqState').textContent='Saved · ready for sourcing';$('reqHint').textContent='Your requirements are saved for this job. You can return here to edit them at any time.';$('reqFeedback').textContent='Saved.';save();go(1)};
+function local(t){const r=S.req,w=r.w||{},x=t.toLowerCase(),M=r.must.map(s=>[s,w[s]||1]),N=r.nice.map(s=>[s,1]),sm=a=>a.reduce((n,y)=>n+y[1],0),hit=a=>a.filter(y=>x.includes(y[0].toLowerCase())),hm=hit(M),hn=hit(N),ym=(x.match(/(\d{1,2})\+?\s*(?:years|yrs|năm)/g)||[]).map(y=>parseInt(y)),a=sm(M)?sm(hm)/sm(M):1,b=sm(N)?sm(hn)/sm(N):a;const mw=(T.mustWeight||70)/100;return{score:Math.round(100*(mw*a+(1-mw)*b)),matched:[...hm,...hn].map(y=>y[0]),missing:M.filter(y=>!hm.includes(y)).map(y=>y[0]),years:ym.length?Math.max(...ym):null,why:`Keyword match: ${hm.length}/${M.length} must-haves and ${hn.length}/${N.length} nice-to-haves, weighted.`,summary:'Keyword match only.'}}
+function fin(a,b){const d=S.dq||{},o=Object.assign({},a);o.dq=[];if(d.years&&a.years!=null&&a.years<d.years)o.dq.push('Under '+d.years+' yrs');if(d.loc&&S.req.location&&a.location&&!(a.location+' '+b).toLowerCase().includes(S.req.location.toLowerCase()))o.dq.push('Outside '+S.req.location);else if(d.loc&&S.req.location&&!a.location)o.dq.push('Location not evidenced — verify');if(o.dq.length)o.score=Math.min(o.score|0,35);return o}
+function scoreBlocksLocal(bl){return bl.map((b,i)=>{const a=fin(local(b),b),url=(b.match(/https:\/\/\S+/)||[""])[0];return{id:Date.now()+i,name:b.split("\n")[0].split("|")[0].trim().slice(0,60)||"Candidate",url,headline:"",score:a.score|0,matched:a.matched||[],missing:a.missing||[],summary:a.summary||"Keyword match only.",why:a.why||"",dq:a.dq||[],years:a.years??null,status:"New",ts:{},note:"",msg:"",raw:b.slice(0,5000),src:srcOf(url,b)}})}
+$("sc").onclick=()=>{if(!S.req){$("scm").textContent="Analyze a JD and import its requirements first.";return}const bl=$("paste").value.split(/^\s*---+\s*$/m).map(x=>x.trim()).filter(Boolean);if(!bl.length){$("scm").textContent="Paste at least one candidate profile.";return}
+ const shape=bl.map((_,i)=>({sourceIndex:i,name:"",headline:"",company:"",score:0,years:null,location:"",matched:[],missing:[],transferableEvidence:"",evidenceConfidence:"Medium",concerns:[],why:"",summary:""}));
+ beginHandoff("candidate_scoring","Intelligent candidate assessment prompt",`Act as a senior recruitment consultant. Assess each candidate's real suitability for this role using professional judgment, not literal keyword matching. A candidate does NOT need to repeat the JD's exact words to demonstrate a requirement. Recognize credible equivalent terminology, transferable capabilities and adjacent-industry experience when the profile provides evidence.
+
+ASSESSMENT DIMENSIONS:
+1) Underlying function and capability: sales strategy, business development, full sales cycle, negotiation, key-account growth, channel/distributor management, implementation/customer success, leadership or technical delivery as relevant to this role.
+2) Industry/product adjacency: assess comparable products, solutions, machinery, capital equipment, industrial/technical systems, technologies, customer environments and buying cycles. Relevant adjacent-sector experience can be valuable; explain the transfer rather than penalizing different labels.
+3) Scope and complexity: territory size, market development, account value/complexity, sales cycle, stakeholder seniority, team/channel responsibility and measurable outcomes where evidenced.
+4) Customer and market relevance: customer types, verticals, geographies, regional exposure, route-to-market and partner ecosystems.
+5) Essential vs preferred criteria: prioritize the supplied must-have requirements (${T.mustWeight||70}% of score) over nice-to-haves (${100-(T.mustWeight||70)}%); honor req.w weights. Do not treat every must-have as a literal exact-match checkbox.
+
+SCORING CALIBRATION:
+90–100 = exceptional direct evidence across nearly all critical requirements; 75–89 = strong overall fit, including credible transferable/adjacent experience; 60–74 = plausible candidate with material but potentially bridgeable gaps; below 60 = significant gaps or insufficient evidence. Adjust for deal-breakers supplied in the requirements. Lack of a keyword alone is NOT evidence of lack of capability. Do not award points for assumptions: mark details 'not evidenced' when the profile does not establish them. Distinguish true gaps from information not supplied.
+
+Return, for every profile: sourceIndex, name, headline, company, score (0–100), years (number or null), location, matched[] (directly evidenced requirements), missing[] (only genuine gaps or not evidenced items, label uncertainty clearly), transferableEvidence (specific explanation of adjacent/transferable experience), evidenceConfidence ('High', 'Medium' or 'Low'), concerns[] (only material evidence-based concerns), why (2–4 concise sentences explaining the score and transferability), and summary (one factual sentence). Keep each sourceIndex exactly as supplied. Do not fabricate employers, dates, qualifications, metrics, skills, URLs or experience.`, {requirements:S.req,profiles:bl.map((text,sourceIndex)=>({sourceIndex,text:text.slice(0,18000)}))},shape,{mode:"new",blocks:bl});
+ $("scm").textContent="Scoring prompt prepared. Import ChatGPT's evaluation to add candidates."};
+$("scLocal").onclick=()=>{if(!S.req){$("scm").textContent="Save JD requirements first.";return}const bl=$("paste").value.split(/^\s*---+\s*$/m).map(x=>x.trim()).filter(Boolean);if(!bl.length){$("scm").textContent="Paste at least one candidate profile.";return}scoreBlocksLocal(bl).forEach(c=>S.cands.push(c));S.cands.sort((a,b)=>b.score-a.score);save();$("paste").value="";$("scm").textContent="Quick keyword-only estimate saved. It does not assess transferable experience; use ChatGPT assessment for contextual evaluation.";cands()};
+
+function dupOf(c){const k=n=>(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,''),u=x=>(x||'').split('?')[0].replace(/\/$/,'').toLowerCase(),o=[];ALL.jobs.forEach(j=>j.cands.forEach(d=>{if(d!==c&&((c.url&&u(c.url)===u(d.url))||(k(c.name).length>3&&k(c.name)===k(d.name))))o.push(j===S?'this job':j.name)}));return o}
+
+
+function openCandidateDetail(id){
+ const c=S.cands.find(x=>String(x.id)===String(id));if(!c)return;
+ const root=$('candidateDetail');
+ const hist=(c.history||[]).slice().reverse().map(h=>`<div class="history-item">${esc(h.from)} → <b>${esc(h.to)}</b> · ${new Date(h.at).toLocaleString()}</div>`).join('')||'<p class="sub">No stage changes recorded yet.</p>';
+ root.innerHTML=`<div class="detail-panel"><div class="row" style="justify-content:space-between"><div><div class="sub">CANDIDATE PROFILE</div><h2 style="margin:3px 0 0;font:600 24px var(--hf,Georgia,serif)">${esc(c.name)}</h2><div class="sub">${esc(c.headline||'Headline not supplied')}${c.company?' · '+esc(c.company):''}</div></div><button class="btn s" data-detail-close>Close ✕</button></div>
+ <div class="row" style="margin:14px 0"><span class="pct" style="color:${col(c.score)}">${Number(c.score)||0}%</span><span class="chip">${esc(c.status||'New')}</span>${c.url?`<a class="btn s" href="${esc(c.url)}" target="_blank" rel="noopener">Open profile ↗</a>`:''}</div>
+ <div class="detail-section"><h3>Edit candidate details</h3><div class="detail-grid"><label>Name<input data-cf="name" value="${esc(c.name)}"></label><label>Current headline<input data-cf="headline" value="${esc(c.headline||'')}"></label><label>Current company<input data-cf="company" value="${esc(c.company||'')}"></label><label>Location<input data-cf="location" value="${esc(c.location||'')}"></label><label>Relevant years<input data-cf="years" type="number" min="0" max="60" step="0.5" value="${c.years??''}"></label><label>Profile URL<input data-cf="url" type="url" value="${esc(c.url||'')}"></label><label>Pipeline stage<select data-cf="status">${ST.map(st=>`<option${st===(c.status||'New')?' selected':''}>${st}</option>`).join('')}</select></label><label>Follow-up date<input data-cf="due" type="date" value="${esc(c.due||'')}"></label></div><label style="margin-top:10px">Recruiter notes<textarea data-cf="note" rows="3">${esc(c.note||'')}</textarea></label><div class="row" style="margin-top:10px"><button class="btn" id="saveCandidateDetail">Save details</button><button class="btn s" id="detailInterview">Prepare interview questions</button></div></div>
+ <div class="detail-section"><h3>Match analysis</h3><p>${esc(c.summary||'No summary supplied.')}</p><p><b>Matched:</b> ${esc((c.matched||[]).join(' · ')||'Not recorded')}</p><p><b>Missing:</b> ${esc((c.missing||[]).join(' · ')||'None recorded')}</p><p><b>Assessment:</b> ${esc(c.why||'No rationale recorded.')}</p>${c.transferableEvidence?`<p><b>Transferable experience:</b> ${esc(c.transferableEvidence)}</p>`:''}${c.evidenceConfidence?`<p><b>Evidence confidence:</b> ${esc(c.evidenceConfidence)}</p>`:''}${(c.concerns||[]).length?`<p><b>Concerns:</b> ${esc(c.concerns.join(' · '))}</p>`:''}</div>
+ <div class="detail-section"><h3>Pipeline history</h3>${hist}</div>
+ <div class="detail-section"><h3>Uploaded CV</h3>${c.cvFileName?`<p><b>File:</b> ${esc(c.cvFileName)}</p><p class="sub">${c.cvTextTruncated?'Extracted text was shortened to fit local browser storage.':'Extracted CV text is saved in this candidate record.'}</p>`:'<p class="sub">No CV file was uploaded for this candidate.</p>'}</div><div class="detail-section"><h3>Original profile text</h3><details><summary class="sub">Show captured profile data</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace">${esc(c.raw||'No original profile text saved.')}</pre></details></div></div>`;
+ root.classList.remove('hide');
+ root.querySelector('[data-detail-close]').onclick=()=>root.classList.add('hide');
+ root.onclick=e=>{if(e.target===root)root.classList.add('hide')};
+ root.querySelector('#saveCandidateDetail').onclick=()=>{
+  const get=k=>root.querySelector(`[data-cf="${k}"]`).value.trim();
+  if(!get('name')){toast('Candidate name is required');return}
+  const url=get('url');if(url&&!safeHttpUrl(url)){toast('Enter a valid http/https profile URL');return}
+  const years=get('years');if(years&&(!Number.isFinite(Number(years))||Number(years)<0||Number(years)>60)){toast('Enter a valid experience value between 0 and 60');return}
+  Object.assign(c,{name:get('name'),headline:get('headline'),company:get('company'),location:get('location'),years:years?Number(years):null,url:safeHttpUrl(url),note:get('note'),due:get('due')});
+  const next=get('status');if(next!==c.status)setStatus(c,next);
+  save();root.classList.add('hide');cands();toast('Candidate details saved');
+ };
+ root.querySelector('#detailInterview').onclick=()=>{root.classList.add('hide');iq(c)};
+}
+
+function editCandidate(id){const c=S.cands.find(x=>String(x.id)===String(id));if(!c)return;
+ const fields=[['name','Candidate name'],['headline','Headline / current title'],['company','Current company'],['location','Location'],['years','Relevant years of experience'],['url','Profile URL'],['note','Recruiter notes']];
+ for(const [k,label] of fields){const v=prompt(label,c[k]==null?'':String(c[k]));if(v===null)return;if(k==='url'&&v.trim()&&!safeHttpUrl(v.trim())){toast('Please enter a valid http/https profile URL');return}if(k==='years'&&v.trim()&&!Number.isFinite(Number(v))){toast('Years must be a number');return}c[k]=k==='years'?(v.trim()?Number(v):null):v.trim()}
+ save();cands();toast('Candidate details updated')}
+function prepareCandidateRescore(candidates){
+ const target=(candidates||[]).filter(Boolean);if(!target.length){toast('No candidates to assess');return}
+ const input=target.map(c=>({candidateId:String(c.id),name:c.name,cvFileName:c.cvFileName||'',headline:c.headline,company:c.company||'',raw:(c.raw||'').slice(0,18000),currentScore:c.score,matched:c.matched||[],missing:c.missing||[],transferableEvidence:c.transferableEvidence||''}));
+ const shape=input.map(c=>({candidateId:c.candidateId,name:c.name,headline:c.headline,company:c.company,score:0,years:null,location:'',matched:[],missing:[],transferableEvidence:'',evidenceConfidence:'Medium',concerns:[],why:'',summary:''}));
+ beginHandoff('candidate_scoring','Intelligent candidate assessment prompt',`Re-evaluate each candidate as an experienced recruitment consultant. Assess role suitability through evidence and professional judgment, not literal keyword matching. Absence of the exact JD wording is not a gap by itself. Recognize synonymous responsibilities, equivalent commercial outcomes, transferable capabilities, adjacent industries/products, comparable capital equipment/technical solutions, customer environments, buying cycles, territory scope and channel responsibility where supported by the CV.\n\nUse the requirements and weights supplied. Score must-haves at ${T.mustWeight||70}% and nice-to-haves at ${100-(T.mustWeight||70)}%. For each criterion distinguish: direct evidence, credible transferable evidence, not evidenced, or a genuine contradiction/gap. Do not treat 'not evidenced' as proof the candidate lacks the skill; reduce confidence and flag what needs screening instead. Avoid double-counting the same achievement across several requirements. Give credit for scale, complexity, progression and relevant outcomes only when stated.\n\nScore guide: 90–100 exceptional direct fit; 80–89 strong direct fit; 70–79 strong transferable fit with manageable gaps; 60–69 plausible but requires validation; 40–59 material gaps; below 40 weak evidence of core fit. Apply configured deal-breakers only when evidence confirms a breach. If location or years are unknown, flag for verification rather than assume failure. Do not invent facts, employers, dates, education, skills, metrics or contact data. Keep candidateId exactly. Return one object per candidate with candidateId, name (extract actual candidate name from CV where possible), headline, company, score (0–100), years (number or null), location, matched[], missing[], transferableEvidence (concrete evidence and how it transfers), evidenceConfidence ('High'/'Medium'/'Low'), concerns[], why (2–4 concise sentences) and summary (one factual sentence).`,{requirements:S.req,candidates:input},shape,{mode:'existing',candidateIds:target.map(c=>String(c.id))});
+ $('scm').textContent='Contextual assessment prompt prepared for '+target.length+' candidate(s).';
+}
+
+function cands(){const L=viewC(),w=(S.req&&S.req.w)||{};$('cands').innerHTML=`<div class='card'><div class='row'><button class='btn s' id='rs'>↻ Prepare re-score prompt</button><button class='btn s' id='cp'>⇄ Compare selected</button><button class='btn' id='sl'>📄 Client shortlist</button><span class='msg' id='cm'>Select candidates for comparison, shortlist or bulk actions.</span><select id='bulkStage' style='width:auto;max-width:150px'><option value=''>Move selected to…</option>${ST.map(st=>`<option>${st}</option>`).join('')}</select><button class='btn s' id='bulkApply'>Apply</button><button class='btn s' id='bulkRemove'>Remove selected</button></div><div class='row' style='margin-top:8px'><input id='q1' placeholder='Search name, skill or note…' value='${esc(CF.q)}' style='flex:1;min-width:160px'><select id='q2' style='width:auto'><option value=''>All stages</option>${ST.map(s=>`<option>${s}</option>`).join('')}</select><select id='q3' style='width:auto'><option value='0'>Any score</option><option value='50'>50%+</option><option value='70'>70%+</option><option value='85'>85%+</option></select><select id='q4' style='width:auto'><option value='score'>Best match</option><option value='name'>Name A–Z</option><option value='new'>Newest</option><option value='experience'>Most experience</option><option value='followup'>Follow-up date</option></select><select id='q5' style='width:auto'><option value=''>All sources</option>${[...new Set(S.cands.map(c=>c.src||'Manual'))].map(x=>`<option>${esc(x)}</option>`).join('')}</select><button class='btn s' id='qclear'>Clear filters</button><span class='ind'>${L.length} / ${S.cands.length} candidates</span></div></div><div id='ov'></div>`+(L.length?L.map(c=>{const d=dupOf(c);return `<div class='card cand'><div><input type='checkbox' data-k='${c.id}' ${SEL.has(String(c.id))?'checked':''} style='width:auto'><div class='pct' style='color:${col(c.score)}'>${c.score}%</div><div class='bar'><i style='width:${c.score}%;background:${col(c.score)}'></i></div></div><div><button class='candidate-name' data-viewcand='${c.id}'>${esc(c.name)}</button> ${T.showProfile&&c.url?`<a href='${esc(c.url)}' target='_blank' rel='noopener'>profile ↗</a>`:''} <span class='chip ${c.cvFileName?'cv-chip':''}'>${c.cvFileName?'CV · '+esc(c.cvFileName):esc(c.src||'Manual')}</span>${(c.dq||[]).map(x=>`<span class='chip x'>⚠ ${esc(x)}</span>`).join('')}${d.length?`<div class='warn'>⚠ Possible duplicate: also in ${esc(d.join(', '))}</div>`:''}<div class='sub'>${esc(c.headline)}${c.company?' · '+esc(c.company):''}${c.location?' · '+esc(c.location):''}</div><div>${esc(c.summary)}</div>${T.showMatch?`<div>${c.matched.map(x=>`<span class='chip m'>${esc(x)}${w[x]>1?' ×'+w[x]:''}</span>`).join('')}${c.missing.map(x=>`<span class='chip x'>✗ ${esc(x)}</span>`).join('')}</div>`:''}${T.showDetails?`<details><summary class='sub'>Why this score</summary><div class='sub'>${esc(c.why||'')} Years of experience: ${c.years??'unknown'}. ${(c.dq||[]).length?'Capped at 35% by deal-breaker: '+esc(c.dq.join(', '))+'.':''}</div></details>`:''}<div class='row' style='margin-top:6px'><button class='btn s' data-q='${c.id}'>Interview prep</button><button class='btn s' data-editcand='${c.id}'>Edit details</button><button class='btn s' data-d='${c.id}'>Remove</button></div>${c.iq?`<ol class='sub'>${c.iq.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</div></div>`}).join(''):(S.cands.length?'<div class="card sub">No candidates match these filters.</div>':'<div class="card sub">No candidates yet. Paste profiles above and prepare a ChatGPT sourcing or scoring prompt.</div>'));
+ $$('[data-k]').forEach(b=>b.onchange=()=>{b.checked?SEL.add(b.dataset.k):SEL.delete(b.dataset.k);const m=$('cm');if(m)m.textContent=SEL.size+' candidate(s) selected.'});
+ $('bulkApply').onclick=()=>{const stage=$('bulkStage').value;if(!stage||!SEL.size){$('cm').textContent='Select candidates and choose a stage first.';return}S.cands.filter(c=>SEL.has(String(c.id))).forEach(c=>setStatus(c,stage));save();cands();toast(SEL.size+' candidate(s) moved to '+stage)};
+ $('bulkRemove').onclick=()=>{if(!SEL.size){$('cm').textContent='Select candidates first.';return}if(!confirm('Remove '+SEL.size+' selected candidates from this job?'))return;[...SEL].forEach(id=>{const c=S.cands.find(x=>String(x.id)===id);if(c){S.cands=S.cands.filter(x=>x!==c);S.rm=(S.rm||[]).concat(id)}});SEL.clear();save();cands();toast('Selected candidates removed')};
+ $$('[data-viewcand]').forEach(b=>b.onclick=()=>openCandidateDetail(b.dataset.viewcand));$$('[data-d]').forEach(b=>b.onclick=()=>delCand(b.dataset.d));$$('[data-editcand]').forEach(b=>b.onclick=()=>editCandidate(b.dataset.editcand));
+ $$('[data-q]').forEach(b=>b.onclick=()=>iq(S.cands.find(c=>String(c.id)===b.dataset.q),b));
+ $('rs').onclick=()=>prepareCandidateRescore(S.cands);
+ $('cp').onclick=compare;$('sl').onclick=shortlist;$('q2').value=CF.st;$('q3').value=CF.min;$('q4').value=CF.sort||T.sort||'score';$('q5').value=CF.src;
+ $('qclear').onclick=()=>{Object.assign(CF,{q:'',st:'',min:0,sort:null,src:''});cands()};$('q5').onchange=e=>{CF.src=e.target.value;cands()};
+ $('q1').oninput=e=>{CF.q=e.target.value;const p=e.target.selectionStart;cands();const i=$('q1');i.focus();i.setSelectionRange(p,p)};$('q2').onchange=e=>{CF.st=e.target.value;cands()};$('q3').onchange=e=>{CF.min=+e.target.value;cands()};$('q4').onchange=e=>{CF.sort=e.target.value;cands()}}
+function iq(c,b){if(!c)return;const shape={candidateId:String(c.id),questions:["Question — Listen for: evidence"]};beginHandoff("interview_questions","Interview preparation prompt","Prepare 6 tailored screening questions for this candidate. Focus on gaps, unverified claims, motivation, salary expectation, availability/start date and role-relevant evidence. Avoid asking for information already clearly established. Each question should be followed by a concise 'Listen for:' guide. Return data as {candidateId, questions:[strings]} and preserve candidateId exactly.",{requirements:S.req,candidate:{candidateId:String(c.id),name:c.name,headline:c.headline,matched:c.matched||[],missing:c.missing||[],summary:c.summary||"",raw:(c.raw||"").slice(0,5000)}},shape,{candidateId:String(c.id)});if(b)b.textContent="Prepared for ChatGPT"}
+function compare(){const P=S.cands.filter(c=>SEL.has(String(c.id))).slice(0,3);if(P.length<2){$('cm').textContent='Tick 2–3 candidates first.';return}const R=S.req||{must:[],nice:[]},w=R.w||{},h=(c,s)=>c.matched.some(m=>m.toLowerCase()===s.toLowerCase())?'✅':'❌',r=(l,f)=>`<tr><th>${l}</th>${P.map(c=>`<td>${f(c)}</td>`).join('')}</tr>`;$('ov').innerHTML=`<div class='card tbl'><h3>Side by side</h3><table><tr><th></th>${P.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr>`+r('Match',c=>`<b style='color:${col(c.score)}'>${c.score}%</b>`)+r('Headline',c=>esc(c.headline))+r('Years',c=>c.years??'?')+R.must.map(s=>r(esc(s)+(w[s]>1?' ×'+w[s]:''),c=>h(c,s))).join('')+R.nice.map(s=>r(esc(s)+' (nice)',c=>h(c,s))).join('')+r('Flags',c=>esc((c.dq||[]).join(', ')||'–'))+r('Summary',c=>esc(c.summary))+r('Stage',c=>c.status)+'</table></div>'}
+function shortlist(){let P=S.cands.filter(c=>SEL.has(String(c.id)));if(!P.length)P=[...S.cands].sort((a,b)=>b.score-a.score).slice(0,5);if(!P.length)return;const ids=P.map(c=>String(c.id));
+ const input=P.map(c=>({candidateId:String(c.id),name:c.name,headline:c.headline,score:c.score,strengths:c.matched||[],gaps:c.missing||[],summary:c.summary||"",why:c.why||""}));
+ const shape=input.map(c=>({candidateId:c.candidateId,pitch:"Two factual sentences for the hiring client."}));
+ beginHandoff("candidate_shortlist","Client shortlist prompt","Write a factual, client-ready two-sentence pitch for each candidate, based only on supplied evidence. Do not exaggerate, invent facts, conceal material gaps or disclose personal contact details. Keep each pitch specific to the role and preserve candidateId exactly. Return data as an array of {candidateId, pitch} objects, one for every candidate.",{role:{name:S.name,client:S.client,requirements:S.req},candidates:input},shape,{selectedIds:ids});$('cm').textContent="Shortlist prompt prepared. Import the pitches to complete the client shortlist.";renderShortlist(P)}
+function renderShortlist(P){
+ const h=`<h2>${esc(S.name||'Role')}${S.client?' — '+esc(S.client):''}: candidate shortlist</h2><p>Prepared by ${esc(T.brand||'')} · ${new Date().toLocaleDateString()}</p>`+P.map(c=>`<div style='margin:14px 0;padding-bottom:10px;border-bottom:1px solid #ccc'><h3>${esc(c.name)} — ${c.score}% match</h3><p><i>${esc(c.headline||'')}</i></p><p><b>Strengths:</b> ${esc(c.matched.join(', ')||'—')}</p><p><b>Gaps:</b> ${esc(c.missing.join(', ')||'None identified')}</p><p><b>Why consider:</b> ${esc(c.pitch||c.summary||'Pitch pending ChatGPT import')}</p></div>`).join('');
+ $('ov').innerHTML=`<div class='card'><div class='row' style='margin-bottom:8px'><button class='btn' id='dw'>⬇ Word (.doc)</button><button class='btn s' id='printSl'>Print / Save PDF</button><span class='msg'>Import ChatGPT pitches to replace the factual summary placeholders.</span></div><div class='shp'>${h}</div></div>`;document.body.classList.add('sl');$('cm').textContent='';
+ $('dw').onclick=()=>dl('shortlist-'+(S.name||'role').replace(/\W+/g,'-')+'.doc','<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial">'+h+'</body></html>','application/msword');
+ $('printSl').onclick=()=>window.print();
+}
+function pipe(){const f=$('flt').value,L=S.cands.filter(c=>!f||c.status===f),tp=[...['Warm intro','Direct and concise','Referral-style'].map(n=>({name:n,text:''})),...ALL.tpl];$('pipe').innerHTML=`<div class='card'><h3>Message templates</h3><div class='sub'>Save a message that got replies. ChatGPT can use it as a style reference when drafting.</div><div class='row' style='margin-top:6px'><input id='tn' placeholder='Template name' style='flex:1;min-width:140px'><button class='btn s' id='ta'>Save template</button></div><textarea id='tt' style='min-height:70px;margin-top:6px' placeholder='Paste a sample message…'></textarea><div>${ALL.tpl.map((t,i)=>`<span class='chip'>${esc(t.name)} <button class='btn s' data-tx='${i}' style='padding:0 6px'>✕</button></span>`).join('')}</div></div>`+(L.length?L.map(c=>`<div class='card' data-i='${c.id}'><div class='row'><b style='flex:1'>${esc(c.name)} <span class='chip' style='color:${col(c.score)}'>${c.score}%</span></b><label class='sub'>Follow up</label><input type='date' data-due value='${c.due||''}' style='width:auto'><select data-s style='width:auto'>${ST.map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select></div><textarea data-m style='min-height:110px;margin-top:8px' placeholder='Outreach message…'>${esc(c.msg)}</textarea><input data-n placeholder='Notes' value='${esc(c.note)}' style='margin-top:6px'><div class='row' style='margin-top:8px'><select data-l style='width:auto'><option value='en'>English</option><option value='vi'>Tiếng Việt</option></select><select data-t style='width:auto'>${tp.map(t=>`<option>${esc(t.name)}</option>`).join('')}</select><button class='btn s' data-g>✨ Draft</button><button class='btn s' data-c>Copy</button><button class='btn s' data-ts>Save as template</button></div></div>`).join(''):'<div class="card sub">Nothing here yet.</div>');
+ $('ta').onclick=()=>{const n=$('tn').value.trim(),t=$('tt').value.trim();if(n&&t){ALL.tpl.push({name:n,text:t});save();pipe()}};
+ $$('[data-tx]').forEach(b=>b.onclick=()=>{ALL.tpl.splice(+b.dataset.tx,1);save();pipe()});
+ $$('[data-i]').forEach(el=>{const c=S.cands.find(x=>String(x.id)===el.dataset.i),q=s=>el.querySelector(s);q('[data-l]').value=c.lang||T.defaultLang||'en';q('[data-t]').value=c.tpl||tp[0].name;
+ q('[data-s]').onchange=e=>{setStatus(c,e.target.value);save();pipe()};q('[data-due]').onchange=e=>{c.due=e.target.value;save()};q('[data-n]').oninput=e=>{c.note=e.target.value;save()};q('[data-m]').oninput=e=>{c.msg=e.target.value;save()};
+ q('[data-c]').onclick=e=>{copy(c.msg)};q('[data-ts]').onclick=()=>{if(c.msg){ALL.tpl.push({name:'From '+c.name,text:c.msg});save();pipe()}};
+ q('[data-g]').onclick=()=>{const lg=q('[data-l]').value,t=tp.find(x=>x.name===q('[data-t]').value)||tp[0],shape={candidateId:String(c.id),language:lg,templateName:t.name,message:''};beginHandoff('outreach_message','Recruiter outreach prompt',`Draft a personalized recruitment outreach message under 110 words in the selected language. Tone preference: ${T.tone==='direct'?'direct and concise':T.tone==='formal'?'formal and professional':'warm and natural'}. Make it specific to the candidate and role, with one clear call to action. Sign off using the supplied recruiter brand/name. Match the sample template style if one is supplied; do not invent facts. Return data as {candidateId, language, templateName, message} and preserve candidateId/language exactly.`,{role:{name:S.name,client:S.client,requirements:S.req},candidate:{candidateId:String(c.id),name:c.name,headline:c.headline,matched:c.matched||[],missing:c.missing||[],summary:c.summary||'',profile:(c.raw||'').slice(0,2500)},language:lg,template:{name:t.name,sample:t.text||''},signOff:T.brand||'Recruitment Team'},shape,{candidateId:String(c.id),language:lg,templateName:t.name});};})}
+function board(){const all=ALL.jobs.flatMap(j=>j.cands.map(c=>[c,j])),td=ymd(Date.now()),todo=all.filter(([c])=>c.status!=='Rejected'&&c.status!=='Offer'&&((c.due&&c.due<=td)||(c.status==='Replied'&&!c.ack)));
+ $('t4').innerHTML=`<div class='card'><h3>Today’s to-do (${todo.length})</h3>`+(todo.length?todo.map(([c,j])=>`<div class='row' style='margin:6px 0'><span style='flex:1'><b>${esc(c.name)}</b> <span class='sub'>${esc(j.name)} · ${c.status==='Replied'&&!c.ack?'replied, answer them':'follow-up due '+c.due}</span></span><button class='btn s' data-sn='${c.id}'>Snooze 2d</button><button class='btn s' data-dn='${c.id}'>Done</button></div>`).join(''):'<span class="sub">Nothing due.</span>')+`</div><div class='sub' style='margin-bottom:6px'>Drag cards between stages (${esc(S.name||'this job')}).</div><div class='board'>`+ST.map(s=>`<div class='col' data-col='${s}' style='border-top:3px solid ${(T.stageColors||{})[s]||'var(--bd)'}'><b style='color:${(T.stageColors||{})[s]||'var(--tx)'}'>${s}</b> <span class='sub'>${S.cands.filter(c=>c.status===s).length}</span>`+S.cands.filter(c=>c.status===s).map(c=>`<div class='kc' draggable='true' data-kc='${c.id}'><b>${esc(c.name)}</b><br><span style='color:${col(c.score)}'>${c.score}%</span>${c.due?` <span class='sub'>· ${c.due}</span>`:''}</div>`).join('')+'</div>').join('')+'</div>';
+ const g=id=>(all.find(([c])=>String(c.id)===id)||[])[0];
+ $$('[data-sn]').forEach(b=>b.onclick=()=>{const c=g(b.dataset.sn);c.due=ymd(Date.now()+2*864e5);c.ack=true;save();board()});
+ $$('[data-dn]').forEach(b=>b.onclick=()=>{const c=g(b.dataset.dn);c.due='';c.ack=true;save();board()});
+ $$('[data-kc]').forEach(k=>k.ondragstart=e=>e.dataTransfer.setData('text/plain',k.dataset.kc));
+ $$('[data-col]').forEach(z=>{z.ondragover=e=>{e.preventDefault();z.classList.add('hl')};z.ondragleave=()=>z.classList.remove('hl');z.ondrop=e=>{e.preventDefault();const c=g(e.dataTransfer.getData('text/plain'));if(c){setStatus(c,z.dataset.col);save();board()}}})}
+const agg=L=>{const f=s=>L.filter(c=>c.ts&&c.ts[s]),C=f('Contacted'),R=f('Replied'),O=f('Offer').filter(c=>c.ts.Contacted);return[L.length,C.length,R.length,C.length?Math.round(100*R.length/C.length)+'%':'–',f('Interview').length,f('Offer').length,O.length?(O.reduce((s,c)=>s+c.ts.Offer-c.ts.Contacted,0)/O.length/864e5).toFixed(1):'–']};
+function stats(){const A=ALL.jobs.flatMap(j=>j.cands.map(c=>Object.assign({},c,{_j:j.name,_s:c.src||'Manual',_t:c.tpl||'—'}))),tb=(t,k)=>`<div class='card tbl'><h3>${t}</h3><table><tr>${['','Candidates','Contacted','Replied','Reply rate','Interviews','Offers','Days to offer'].map(x=>`<th>${x}</th>`).join('')}</tr>`+[...new Set(A.map(c=>c[k]))].map(v=>`<tr><td>${esc(v)}</td>${agg(A.filter(c=>c[k]===v)).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')+'</table></div>';$('t5').innerHTML=A.length?tb('By job','_j')+tb('By source','_s')+tb('By message template','_t')+'<p class="sub">Stages are counted from when you moved a candidate into them.</p>':'<div class="card sub">No data yet.</div>'}
+const nIn=(j,s)=>j.cands.filter(c=>c.ts&&c.ts[s]).length;
+function jobs(){
+ const allC=ALL.jobs.flatMap(j=>j.cands||[]),today=ymd(Date.now());
+ const due=allC.filter(c=>c.status!=='Rejected'&&c.status!=='Offer'&&c.due&&c.due<=today).length;
+ const active=ALL.jobs.filter(j=>(j.jobStatus||'Open')==='Open').length;
+ const avg=allC.length?Math.round(allC.reduce((n,c)=>n+(Number(c.score)||0),0)/allC.length):0;
+ $('t6').innerHTML=`<div class="dash-heading"><div><div class="sub">RECRUITMENT WORKSPACE</div><h2>Portfolio overview</h2><div class="sub">A live snapshot of your jobs, candidates and outstanding follow-ups.</div></div><button class="btn" id="aj">＋ New recruitment project</button></div>
+ <div class="metric-grid"><div class="metric-card"><div class="metric-label">Active jobs</div><div class="metric-value">${active}</div><div class="metric-foot">${ALL.jobs.length} total projects</div></div><div class="metric-card"><div class="metric-label">Candidates</div><div class="metric-value">${allC.length}</div><div class="metric-foot">Across all recruitment projects</div></div><div class="metric-card"><div class="metric-label">Follow-ups due</div><div class="metric-value" style="color:${due?'var(--mid)':'var(--ok)'}">${due}</div><div class="metric-foot">Due today or overdue</div></div><div class="metric-card"><div class="metric-label">Average match</div><div class="metric-value">${allC.length?avg+'%':'—'}</div><div class="metric-foot">Across evaluated candidates</div></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="margin:0">Recruitment projects</h3><div class="sub">Open a job to continue sourcing, screening or client delivery.</div></div><span class="chip">${ALL.jobs.length} projects</span></div>
+ <div class="row" style="margin-bottom:14px"><input id="jobSearch" placeholder="Search roles or clients…" style="flex:1;min-width:180px"><select id="jobStatusFilter" style="width:auto"><option value="">All job statuses</option><option>Open</option><option>On Hold</option><option>Closed</option></select></div>
+ <div class="job-grid" id="jobGrid">${ALL.jobs.map(j=>{const C=j.cands||[],stage=ST.map(st=>({name:st,count:C.filter(c=>c.status===st).length})),top=C.length?Math.max(...C.map(c=>Number(c.score)||0)):null,follow=C.filter(c=>c.due&&c.due<=today&&c.status!=='Rejected'&&c.status!=='Offer').length;return `<article class="job-card" data-job-card="${j.id}" data-jobname="${esc((j.name+' '+(j.client||'')).toLowerCase())}" data-jobstatus="${esc(j.jobStatus||'Open')}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><div class="job-title">${esc(j.name||'Untitled role')}</div><div class="job-meta">${esc(j.client||'Client not specified')}</div></div><span class="chip">${esc(j.jobStatus||'Open')}</span></div><div class="row" style="margin-top:13px;gap:16px"><div><b>${C.length}</b><div class="sub">Candidates</div></div><div><b>${top==null?'—':top+'%'}</b><div class="sub">Top match</div></div><div><b style="color:${follow?'var(--mid)':'var(--tx)'}">${follow}</b><div class="sub">Due</div></div></div><div class="job-stages">${stage.map(x=>`<div class="job-stage" title="${x.name}: ${x.count}"><i style="width:${C.length?100*x.count/C.length:0}%;background:${(T.stageColors||{})[x.name]||'var(--ac)'}"></i></div>`).join('')}</div><div class="job-stage-labels"><span>New ${stage[0].count}</span><span>Interview ${stage[3].count}</span><span>Offer ${stage[4].count}</span></div><div class="job-actions"><button class="btn" data-o="${j.id}">Open workspace</button><button class="btn s" data-copyjob="${j.id}">Duplicate</button><button class="btn s" data-x="${j.id}">Delete</button></div><details style="margin-top:10px"><summary class="sub">Edit project details</summary><label class="fld"><span class="sub">Role name</span><input data-jn="${j.id}" value="${esc(j.name)}"></label><label class="fld"><span class="sub">Client</span><input data-jc="${j.id}" value="${esc(j.client)}"></label><label class="fld"><span class="sub">Job status</span><select data-jstatus="${j.id}"><option${(j.jobStatus||'Open')==='Open'?' selected':''}>Open</option><option${j.jobStatus==='On Hold'?' selected':''}>On Hold</option><option${j.jobStatus==='Closed'?' selected':''}>Closed</option></select></label></details></article>`}).join('')}</div></div>`;
+ const J=id=>ALL.jobs.find(j=>String(j.id)===String(id));
+ $('aj').onclick=()=>{const n=prompt('Role / job title','New recruitment project');if(!n||!n.trim())return;const j={id:Date.now(),name:n.trim(),client:'',jd:'',req:null,cands:[],jobStatus:'Open'};ALL.jobs.push(j);openJob(j,0)};
+ $$('[data-jn]').forEach(i=>i.oninput=()=>{J(i.dataset.jn).name=i.value;save();jsel()});
+ $$('[data-jc]').forEach(i=>i.oninput=()=>{J(i.dataset.jc).client=i.value;save();jsel()});
+ $$('[data-jstatus]').forEach(i=>i.onchange=()=>{J(i.dataset.jstatus).jobStatus=i.value;save();toast('Job status updated');if(TAB===6)jobs()});
+ $$('[data-o]').forEach(b=>b.onclick=()=>openJob(J(b.dataset.o)));
+ $$('[data-copyjob]').forEach(b=>b.onclick=()=>{const old=J(b.dataset.copyjob),j=JSON.parse(JSON.stringify(old));j.id=Date.now();j.name=old.name+' copy';j.cands=[];j.jobStatus='Open';ALL.jobs.push(j);save();jobs();jsel();toast('Job duplicated without candidates')});
+ $$('[data-x]').forEach(b=>b.onclick=()=>{if(ALL.jobs.length<2){toast('Keep at least one recruitment project.');return}if(confirm('Move "'+(J(b.dataset.x)?.name||'this job')+'" to Recently deleted?'))delJob(b.dataset.x)});
+ const filterJobs=()=>{const q=$('jobSearch').value.toLowerCase(),st=$('jobStatusFilter').value;$$('[data-job-card]').forEach(el=>el.classList.toggle('hide',!(el.dataset.jobname.includes(q)&&(!st||el.dataset.jobstatus===st))))};
+ $('jobSearch').oninput=filterJobs;$('jobStatusFilter').onchange=filterJobs;
+}
+maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));jsel();
+go(T.tab==='auto'?(S.req?(S.cands.length?2:1):0):+T.tab);badge();ind('All changes saved');
+</script><script>
+(function(){
+'use strict';
+if(window.__HDQ_EXTENDED__) return;
+window.__HDQ_EXTENDED__=true;
+const HDQ={calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1),activeEmojiTarget:null,recent:['🌾','💼','👤','⭐','📌','🤝','📞','✉️','📅','✅','⚡','🌍','🚀','🏆'],
+ modules:[['0','JD / Requirements'],['1','Sourcing'],['2','Candidates'],['3','Pipeline'],['4','Board / Follow-ups'],['5','Statistics'],['6','Dashboard']],
+ presets:{Sourcing:{tab:1,density:'ultracompact',candidateCardLayout:'compact',collapseGuides:true,showDetails:false,showMatch:true},Screening:{tab:2,density:'compact',candidateCardLayout:'detailed',collapseGuides:true,showDetails:true,showMatch:true},'Client review':{tab:3,density:'comfortable',candidateCardLayout:'detailed',collapseGuides:false,showDetails:true,showMatch:true},'Follow-up focus':{tab:4,density:'compact',candidateCardLayout:'compact',collapseGuides:true,showDetails:false,showMatch:false}}
+};
+const $id=id=>document.getElementById(id), qsa=s=>[...document.querySelectorAll(s)];
+// Safe defaults are additive: existing recruitment and theme fields are never replaced.
+const uxDefaults={density:'ultracompact',compactLabels:true,collapseGuides:true,formGap:7,tableGap:5,candidateCardLayout:'compact',navEmojis:['📄','🔎','👥','✉️','📋','📊','🏠'],stageEmojis:{New:'🆕',Contacted:'✉️',Replied:'💬',Interview:'🤝',Offer:'🏆',Rejected:'❌'},recentEmojis:HDQ.recent,hiddenModules:[],sectionOpacity:{jd:.84,sourcing:.78,candidates:.82,pipeline:.84,board:.82,stats:.84,dashboard:.84},workspacePresets:[]};
+Object.keys(uxDefaults).forEach(k=>{if(T[k]===undefined)T[k]=JSON.parse(JSON.stringify(uxDefaults[k]))});
+if(!Array.isArray(ALL.savedViews))ALL.savedViews=[];
+// User selected Ultra Compact as the initial working density.
+T.density='ultracompact';
+ALL.jobs.forEach(j=>{j.savedViews=Array.isArray(j.savedViews)?j.savedViews:[];j.cands=j.cands||[];j.cands.forEach(c=>{c.activity=Array.isArray(c.activity)?c.activity:[]})});
+// Add Studio controls to the existing tabs. Existing controls remain intact.
+if(SEC.Layout){const den=SEC.Layout.find(x=>x[0]==='density');if(den)den[3]=[['ultracompact','Ultra Compact'],['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']];SEC.Layout.push(['compactLabels','Shorter button labels','toggle'],['collapseGuides','Collapse help guides by default','toggle'],['formGap','Form field spacing','range',[2,16,1,'px']],['tableGap','Table cell spacing','range',[2,14,1,'px']],['candidateCardLayout','Candidate card layout','select',[['compact','Compact list'],['detailed','Detailed list'],['grid','Card grid']]])}
+if(SEC.Components)SEC.Components.push([''],['']);
+SEC.Emojis=[];SEC.Modules=[];SEC.Presets=[];
+// CSS variables drive the real app rather than a preview-only representation.
+const style=document.createElement('style');style.textContent=`
+:root{--hdq-form-gap:7px;--hdq-table-gap:5px;--hdq-opacity-jd:84%;--hdq-opacity-sourcing:78%;--hdq-opacity-candidates:82%;--hdq-opacity-pipeline:84%;--hdq-opacity-board:82%;--hdq-opacity-stats:84%;--hdq-opacity-dashboard:84%}
+html[data-density=ultracompact] body{font-size:13px;line-height:1.38}html[data-density=ultracompact] header{padding-top:8px!important;padding-bottom:5px!important}html[data-density=ultracompact] nav{padding-top:4px!important;padding-bottom:4px!important;gap:4px!important}html[data-density=ultracompact] nav button{padding:5px 9px!important;font-size:12px!important}html[data-density=ultracompact] .card{padding:9px!important;margin-bottom:7px!important;border-radius:8px!important}html[data-density=ultracompact] h3{font-size:13px!important;margin-bottom:5px!important}html[data-density=ultracompact] textarea{min-height:90px!important}html[data-density=ultracompact] input:not([type=checkbox]):not([type=range]),html[data-density=ultracompact] select{min-height:32px!important;padding:5px 8px!important;font-size:12px!important}html[data-density=ultracompact] .btn{padding:5px 9px!important;font-size:12px!important;border-radius:7px!important}html[data-density=ultracompact] .fld{margin:var(--hdq-form-gap) 0!important}html[data-density=ultracompact] .chip{padding:2px 7px;font-size:11px}
+html[data-density=compact] .fld{margin:calc(var(--hdq-form-gap)*1.25) 0!important}html[data-density=comfortable] .fld{margin:calc(var(--hdq-form-gap)*1.7) 0!important}html[data-density=spacious] .fld{margin:calc(var(--hdq-form-gap)*2) 0!important}
+.fld{margin:var(--hdq-form-gap) 0!important}.tbl th,.tbl td,table th,table td{padding:var(--hdq-table-gap) 7px!important}
+html[data-cardlayout=compact] .cand{padding:9px!important;gap:10px!important}html[data-cardlayout=compact] .cand .pct{font-size:21px!important}html[data-cardlayout=compact] .cand details{margin-top:3px}html[data-cardlayout=grid] #cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px}html[data-cardlayout=grid] #cands>.card:first-child,html[data-cardlayout=grid] #cands>#ov{grid-column:1/-1}html[data-cardlayout=grid] .cand{display:block;min-width:0}html[data-cardlayout=grid] .cand>div:first-child{display:flex;align-items:center;gap:8px;width:auto}html[data-cardlayout=grid] .cand .pct{font-size:20px}
+html[data-compact-labels="1"] main .btn{letter-spacing:-.01em}html[data-compact-labels="1"] .msg{font-size:11px}html[data-collapse-guides="1"] .hdq-guide{display:none!important}
+#hdq-global-search{position:relative;flex:0 1 230px;min-width:145px;max-width:270px}#hdq-global-search input{min-height:34px;padding:6px 10px;font-size:12px}#hdq-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:80;max-height:340px;overflow:auto;padding:5px}#hdq-search-results.hide{display:none!important}.hdq-search-hit{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-radius:7px;padding:8px;font:inherit;cursor:pointer}.hdq-search-hit:hover{background:var(--bg)}.hdq-search-hit small{display:block;color:var(--mu);font-size:11px}
+.hdq-emoji-btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:3px 7px;cursor:pointer;line-height:1.2}.hdq-emoji-picker{position:fixed;z-index:1200;width:min(300px,calc(100vw - 24px));max-height:300px;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 15px 42px rgba(0,0,0,.24);padding:10px}.hdq-emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}.hdq-emoji-grid button{border:0;background:transparent;border-radius:7px;padding:6px 2px;font-size:19px;cursor:pointer}.hdq-emoji-grid button:hover{background:var(--bg)}.hdq-emoji-picker input{min-height:34px!important;font-size:12px!important}
+.hdq-saved-views{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)}.hdq-saved-views select{width:auto;min-width:140px}.hdq-qmenu{display:inline-block;position:relative}.hdq-qmenu summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid var(--bd);border-radius:8px;padding:5px 9px;font-size:12px}.hdq-qmenu[open] .hdq-qmenu-panel{position:absolute;right:0;top:calc(100% + 4px);min-width:190px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px;box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:30}.hdq-qmenu-panel button,.hdq-qmenu-panel select{width:100%;margin:3px 0;text-align:left}.hdq-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.hdq-cal-day{min-height:70px;border:1px solid var(--bd);border-radius:8px;padding:5px;background:color-mix(in srgb,var(--card) 78%,transparent);font-size:11px;min-width:0}.hdq-cal-day.today{outline:2px solid var(--ac)}.hdq-cal-day.muted{opacity:.45}.hdq-cal-day .hdq-cal-event{display:block;margin-top:3px;border:0;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--tx);border-radius:5px;padding:2px 4px;width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.hdq-timeline{position:fixed;inset:0;background:rgba(5,10,18,.48);z-index:1190;display:flex;justify-content:flex-end}.hdq-timeline.hide{display:none!important}.hdq-timeline-panel{width:min(480px,100%);height:100%;overflow:auto;background:var(--card);color:var(--tx);padding:18px;box-shadow:-15px 0 40px rgba(0,0,0,.22)}.hdq-timeline-item{padding:9px 0;border-bottom:1px solid var(--bd)}.hdq-emoji-token{font-size:15px;margin-right:4px}.hdq-hidden-module{display:none!important}.hdq-module-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.hdq-module-controls label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:8px}.hdq-opacity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.hdq-opacity-grid label{display:block;border:1px solid var(--bd);padding:8px;border-radius:8px}.hdq-opacity-grid input{min-height:24px!important}.hdq-preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.hdq-preset{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:11px;text-align:left;cursor:pointer}.hdq-preset:hover{border-color:var(--ac)}.hdq-preset small{display:block;color:var(--mu);margin-top:3px}
+#t0 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-jd),transparent)}#t1 .card,#srcs .src{background:color-mix(in srgb,var(--card) var(--hdq-opacity-sourcing),transparent)}#t2 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-candidates),transparent)}#t3 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-pipeline),transparent)}#t4 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-board),transparent)}#t5 .card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-stats),transparent)}#t6 .card,#t6 .metric-card,#t6 .job-card{background:color-mix(in srgb,var(--card) var(--hdq-opacity-dashboard),transparent)}
+@media(max-width:760px){#hdq-global-search{order:3;flex:1 1 100%;max-width:none}header .hd{flex-wrap:wrap}.hdq-cal-day{min-height:58px;padding:3px}.hdq-cal-day .hdq-cal-event{font-size:9px}.hdq-emoji-grid{grid-template-columns:repeat(7,1fr)}}
+`;
+document.head.appendChild(style);
+// Global search, guide toggle, and active-job emoji are injected into the existing header.
+const hd=$id('js')?.parentElement;
+if(hd&&!$id('hdq-global-search')){
+ const box=document.createElement('div');box.id='hdq-global-search';box.innerHTML=`<input id="hdq-search-input" type="search" placeholder="⌕ Search all jobs & candidates" autocomplete="off" aria-label="Search all jobs and candidates"><div id="hdq-search-results" class="hide"></div>`;
+ hd.insertBefore(box,$id('js'));
+ const guide=document.createElement('button');guide.id='hdq-guides-toggle';guide.className='btn s';guide.type='button';guide.textContent='ⓘ Guides';guide.title='Show or hide help text';hd.insertBefore(guide,$id('setb'));
+ const jobEmoji=document.createElement('button');jobEmoji.id='hdq-job-emoji';jobEmoji.className='hdq-emoji-btn';jobEmoji.type='button';jobEmoji.title='Set current job emoji';jobEmoji.textContent=S.emoji||'＋';hd.insertBefore(jobEmoji,$id('js'));
+}
+function applyUxStyles(){
+ const R=document.documentElement;
+ R.dataset.cardlayout=T.candidateCardLayout||'compact';
+ R.dataset.compactLabels=T.compactLabels?'1':'0';
+ R.dataset.collapseGuides=T.collapseGuides?'1':'0';
+ R.style.setProperty('--hdq-form-gap',(Number(T.formGap)||7)+'px');
+ R.style.setProperty('--hdq-table-gap',(Number(T.tableGap)||5)+'px');
+ const so=T.sectionOpacity||{};Object.entries({jd:'jd',sourcing:'sourcing',candidates:'candidates',pipeline:'pipeline',board:'board',stats:'stats',dashboard:'dashboard'}).forEach(([k,v])=>R.style.setProperty('--hdq-opacity-'+v,(Math.max(.2,Math.min(1,Number(so[k]??.82)))*100)+'%'));
+ applyHiddenModules();decorateGuides();applyCompactLabels();refreshNavEmojis();refreshJobEmoji();
+}
+const baseSetK=setK;setK=function(k,v){const r=baseSetK(k,v);applyUxStyles();return r};
+function applyHiddenModules(){
+ const hidden=new Set((T.hiddenModules||[]).map(String));
+ HDQ.modules.forEach(([i])=>{const n=$('nav').children[+i],s=$id('t'+i);if(n)n.classList.toggle('hdq-hidden-module',hidden.has(i));if(s)s.classList.toggle('hdq-hidden-module',hidden.has(i))});
+ if(hidden.has(String(TAB))){const fallback=!hidden.has('6')?6:([0,1,2,3,4,5].find(i=>!hidden.has(String(i)))??0);go(fallback)}
+}
+function refreshNavEmojis(){
+ const arr=T.navEmojis||[];tabs.forEach((label,i)=>{const b=$('nav').children[i];if(!b)return;b.dataset.hdqNavIndex=String(i);const em=arr[i]||'';b.textContent=(em?em+' ':'')+label});
+}
+function refreshJobEmoji(){const b=$id('hdq-job-emoji');if(b)b.textContent=S.emoji||'＋';if($id('js'))[...$('js').options].forEach(o=>{const j=ALL.jobs.find(x=>String(x.id)===String(o.value));if(j)o.textContent=(j.emoji?j.emoji+' ':'')+(j.name||'Job')+(j.client?' · '+j.client:'')})}
+function decorateGuides(){
+ qsa('main p,main .sub').forEach(el=>{if(el.closest('.hdq-saved-views,.hdq-calendar,.hdq-global-search'))return;const t=(el.textContent||'').trim();if(t.length>55&&/(paste|upload|ready-made|prepare|platforms|separate|scanned|candidate profile|browser|search|import|chatgpt|copy the prompt|requirements|follow-up)/i.test(t))el.classList.add('hdq-guide')});
+}
+const shortMap=[[/Prepare intelligent scoring prompt/i,'Score'],[/Prepare ChatGPT assessment for uploaded CVs/i,'Assess CVs'],[/Quick keyword-only estimate \(not recommended\)/i,'Quick estimate'],[/Prepare re-score prompt/i,'Re-score'],[/Compare selected/i,'Compare'],[/Client shortlist/i,'Shortlist'],[/Remove selected/i,'Remove'],[/Open workspace/i,'Open'],[/Edit details/i,'Edit'],[/Save & go to sourcing/i,'Save & source'],[/Analyze JD with ChatGPT/i,'Analyze JD'],[/Prepare sourcing prompt/i,'Source prompt'],[/Copy ChatGPT Prompt/i,'Copy prompt'],[/Import ChatGPT Results/i,'Import results']];
+function applyCompactLabels(){
+ qsa('main button,.drawer button').forEach(b=>{if(!b.dataset.hdqOriginalLabel)b.dataset.hdqOriginalLabel=(b.textContent||'').trim();const orig=b.dataset.hdqOriginalLabel;if(!orig)return;let next=orig;if(T.compactLabels){for(const [re,label] of shortMap){if(re.test(orig)){next=label;break}}}b.textContent=next;b.title=orig});
+ const g=$id('hdq-guides-toggle');if(g)g.textContent=T.collapseGuides?'ⓘ Guides':'ⓘ Hide guides';
+}
+function logActivity(c,action,detail){if(!c)return;c.activity=Array.isArray(c.activity)?c.activity:[];c.activity.push({at:Date.now(),action:String(action||'Updated'),detail:String(detail||'')});if(c.activity.length>100)c.activity=c.activity.slice(-100);save()}
+function findJobForCandidate(c){return ALL.jobs.find(j=>(j.cands||[]).some(x=>String(x.id)===String(c.id)))||S}
+// Candidate stage changes and selected quick actions create persistent activity entries.
+const baseSetStatus=setStatus;
+setStatus=function(c,s){const before=c?.status;baseSetStatus(c,s);if(c&&before!==s)logActivity(c,'Stage changed',(before||'New')+' → '+s)};
+// Compact labels and decorations are applied after each existing renderer has finished.
+function decorateCandidateCards(){
+ qsa('#cands .cand').forEach(card=>{
+  if(card.dataset.hdqDecorated)return;card.dataset.hdqDecorated='1';
+  const name=card.querySelector('.candidate-name');const id=card.querySelector('[data-viewcand]')?.dataset.viewcand||card.querySelector('[data-k]')?.dataset.k;
+  const c=S.cands.find(x=>String(x.id)===String(id));if(!c)return;
+  if(name){name.innerHTML=`<span class="hdq-emoji-token">${esc(c.emoji||'')}</span>${esc(c.name)}`;}
+  const actions=card.querySelector('.row:last-child')||card.lastElementChild;
+  if(actions){const menu=document.createElement('details');menu.className='hdq-qmenu';menu.innerHTML=`<summary title="Quick actions">⋯</summary><div class="hdq-qmenu-panel"><button class="btn s" type="button" data-hdq-action="view" data-id="${esc(id)}">Open profile</button><button class="btn s" type="button" data-hdq-action="emoji-candidate" data-id="${esc(id)}">Set emoji</button><button class="btn s" type="button" data-hdq-action="followup" data-id="${esc(id)}">Set follow-up</button><select data-hdq-move="${esc(id)}"><option value="">Move to stage…</option>${ST.map(st=>`<option>${esc(st)}</option>`).join('')}</select><button class="btn s" type="button" data-hdq-action="timeline" data-id="${esc(id)}">Activity timeline</button></div>`;actions.appendChild(menu)}
+ });
+}
+function renderSavedViews(){
+ const host=$id('cands')?.querySelector('.card:first-child');if(!host||host.querySelector('.hdq-saved-views'))return;
+ const row=document.createElement('div');row.className='hdq-saved-views';
+ const views=Array.isArray(S.savedViews)?S.savedViews:[];
+ row.innerHTML=`<span class="sub">Views</span><select id="hdq-view-select"><option value="">Saved filters…</option>${views.map((v,i)=>`<option value="${i}">${esc(v.name||'View '+(i+1))}</option>`).join('')}</select><button class="btn s" type="button" data-hdq-action="save-view">Save view</button><button class="btn s" type="button" data-hdq-action="delete-view">Delete view</button>`;
+ host.appendChild(row);
+ row.querySelector('#hdq-view-select').onchange=e=>{const v=S.savedViews[Number(e.target.value)];if(!v)return;Object.assign(CF,{q:v.filters.q||'',st:v.filters.st||'',min:Number(v.filters.min)||0,sort:v.filters.sort||'score',src:v.filters.src||''});cands()};
+}
+function decorateJobs(){
+ qsa('#jobGrid .job-card').forEach(card=>{if(card.dataset.hdqJobDecorated)return;card.dataset.hdqJobDecorated='1';const id=card.dataset.jobCard,j=ALL.jobs.find(x=>String(x.id)===String(id));if(!j)return;const title=card.querySelector('.job-title');if(title){title.innerHTML=`<button class="hdq-emoji-btn" data-hdq-job-emoji="${esc(id)}" title="Set job emoji">${esc(j.emoji||'＋')}</button> ${esc(j.name||'Untitled role')}`}});
+}
+function decorateAll(){applyUxStyles();decorateCandidateCards();renderSavedViews();decorateJobs();refreshJobEmoji()}
+// Extend the original renderers rather than replacing their existing workflows.
+const baseCands=cands;cands=function(){const r=baseCands.apply(this,arguments);decorateAll();return r};
+const baseJobs=jobs;jobs=function(){const r=baseJobs.apply(this,arguments);decorateAll();return r};
+const baseBoard=board;board=function(){const r=baseBoard.apply(this,arguments);qsa('#t4 [data-col]').forEach(col=>{const stage=col.dataset.col,b=col.querySelector('b');if(b)b.textContent=(T.stageEmojis?.[stage]||'')+' '+stage});renderFollowupCalendar();decorateAll();return r};
+const baseSrcs=srcs;srcs=function(){const r=baseSrcs.apply(this,arguments);decorateAll();return r};
+const basePipe=pipe;pipe=function(){const r=basePipe.apply(this,arguments);decorateAll();return r};
+const baseStats=stats;stats=function(){const r=baseStats.apply(this,arguments);decorateAll();return r};
+const baseOpenJob=openJob;openJob=function(){const r=baseOpenJob.apply(this,arguments);decorateAll();return r};
+const baseDetail=openCandidateDetail;openCandidateDetail=function(id){const r=baseDetail.apply(this,arguments);const root=$id('candidateDetail'),panel=root?.querySelector('.detail-panel');if(panel&&!panel.querySelector('[data-hdq-detail-timeline]')){const b=document.createElement('button');b.className='btn s';b.type='button';b.dataset.hdqDetailTimeline=id;b.textContent='Activity timeline';panel.querySelector('.row')?.appendChild(b)}return r};
+// Global search covers all jobs without altering the current job's filter state.
+function renderGlobalSearch(q){const out=$id('hdq-search-results');if(!out)return;const term=q.trim().toLowerCase();if(!term){out.classList.add('hide');out.innerHTML='';return}const hits=[];ALL.jobs.forEach(j=>{if((j.name+' '+(j.client||'')).toLowerCase().includes(term))hits.push({kind:'job',job:j,label:(j.emoji?j.emoji+' ':'')+j.name,sub:'Recruitment project'});(j.cands||[]).forEach(c=>{const hay=[c.name,c.headline,c.company,c.location,c.note,(c.matched||[]).join(' '),(c.raw||'').slice(0,1200)].join(' ').toLowerCase();if(hay.includes(term))hits.push({kind:'candidate',job:j,c,label:(c.emoji?c.emoji+' ':'')+c.name,sub:(j.name||'Job')+' · '+(c.company||c.headline||c.status||'Candidate')})})});out.innerHTML=hits.slice(0,20).map((h,i)=>`<button class="hdq-search-hit" type="button" data-hdq-hit="${i}"><b>${esc(h.label)}</b><small>${esc(h.sub)}</small></button>`).join('')||'<div class="sub" style="padding:9px">No matches</div>';out.classList.remove('hide');out._hits=hits.slice(0,20)}
+const searchInput=$id('hdq-search-input'),searchOut=$id('hdq-search-results');
+if(searchInput){searchInput.oninput=()=>renderGlobalSearch(searchInput.value);searchInput.onfocus=()=>{if(searchInput.value)renderGlobalSearch(searchInput.value)};searchInput.onkeydown=e=>{if(e.key==='Escape')searchOut?.classList.add('hide');if(e.key==='Enter'){const first=searchOut?._hits?.[0];if(first)openSearchHit(first)}}}
+function openSearchHit(hit){if(!hit)return;searchOut?.classList.add('hide');searchInput.value='';openJob(hit.job,2);if(hit.kind==='candidate')setTimeout(()=>openCandidateDetail(hit.c.id),0)}
+// Reusable, accessible emoji picker with recents and a custom emoji field.
+const EMOJIS=['🌾','💼','👤','⭐','📌','🤝','📞','✉️','📅','✅','⚡','🌍','🚀','🏆','🧑‍💼','👨‍🌾','🌱','🚜','💧','🏭','📈','🎯','🔎','🧭','📝','📂','📄','📣','💬','🟢','🟡','🔴','🟣','🔵','🆕','⏳','🔥','💡','🛠️','🏢','🌐','🧠','📊','🎓','🧰','🧪','💰','🛡️','✨','❤️','⚙️','📍','🏁','🗂️','📬','🔔','🧾','🪴','🛰️','🧑‍🌾','👥','🧑‍💻','📦','🚚','📇','🪄'];
+function closeEmojiPicker(){qsa('.hdq-emoji-picker').forEach(x=>x.remove());HDQ.activeEmojiTarget=null}
+function openEmojiPicker(anchor,callback){closeEmojiPicker();const panel=document.createElement('div');panel.className='hdq-emoji-picker';const recent=(T.recentEmojis||[]).slice(0,12);panel.innerHTML=`<b>Choose emoji</b><div class="sub">Recent</div><div class="hdq-emoji-grid">${recent.map(e=>`<button type="button" data-emoji="${esc(e)}">${esc(e)}</button>`).join('')}</div><div class="sub">All emojis</div><div class="hdq-emoji-grid">${EMOJIS.map(e=>`<button type="button" data-emoji="${esc(e)}">${esc(e)}</button>`).join('')}</div><input id="hdq-custom-emoji" maxlength="8" placeholder="Or type/paste an emoji"><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn s" type="button" data-emoji-custom>Use emoji</button><button class="btn s" type="button" data-emoji-clear>Clear</button></div>`;document.body.appendChild(panel);const rect=anchor?.getBoundingClientRect()||{left:window.innerWidth/2,bottom:window.innerHeight/2};panel.style.left=Math.min(Math.max(8,rect.left),window.innerWidth-310)+'px';panel.style.top=Math.min(rect.bottom+6,window.innerHeight-310)+'px';panel._callback=callback;HDQ.activeEmojiTarget=panel;}
+function chooseEmoji(value){const e=String(value||'').trim();if(!HDQ.activeEmojiTarget)return;const panel=HDQ.activeEmojiTarget;const cb=panel._callback;if(e){T.recentEmojis=[e,...(T.recentEmojis||[]).filter(x=>x!==e)].slice(0,12);svT()}closeEmojiPicker();if(cb)cb(e)}
+document.addEventListener('click',e=>{
+ const emoji=e.target.closest('[data-emoji]');if(emoji){chooseEmoji(emoji.dataset.emoji);return}
+ if(e.target.closest('[data-emoji-custom]')){const v=$id('hdq-custom-emoji')?.value||'';if(v)chooseEmoji(v);else toast('Enter or paste an emoji first.');return}
+ if(e.target.closest('[data-emoji-clear]')){chooseEmoji('');return}
+ const hit=e.target.closest('[data-hdq-hit]');if(hit){const h=searchOut?._hits?.[Number(hit.dataset.hdqHit)];openSearchHit(h);return}
+ const navEmoji=e.target.closest('[data-hdq-nav-emoji]');if(navEmoji){const i=Number(navEmoji.dataset.hdqNavEmoji);openEmojiPicker(navEmoji,e=>{T.navEmojis=T.navEmojis||[];T.navEmojis[i]=e;svT();refreshNavEmojis();if(!$id('set').classList.contains('hide'))renderStudio()});return}
+ const stageEmoji=e.target.closest('[data-hdq-stage-emoji]');if(stageEmoji){const st=stageEmoji.dataset.hdqStageEmoji;openEmojiPicker(stageEmoji,e=>{T.stageEmojis=T.stageEmojis||{};T.stageEmojis[st]=e;svT();if(!$id('set').classList.contains('hide'))renderStudio();if(TAB===4)board();if(TAB===2)cands()});return}
+ const jobEmoji=e.target.closest('[data-hdq-job-emoji]');if(jobEmoji){const j=ALL.jobs.find(x=>String(x.id)===String(jobEmoji.dataset.hdqJobEmoji));if(j)openEmojiPicker(jobEmoji,e=>{j.emoji=e;save();jobs()});return}
+ const candEmoji=e.target.closest('[data-hdq-action="emoji-candidate"]');if(candEmoji){const c=S.cands.find(x=>String(x.id)===String(candEmoji.dataset.id));if(c)openEmojiPicker(candEmoji,e=>{c.emoji=e;logActivity(c,'Emoji updated',e||'Removed');cands()});return}
+ const currentEmoji=e.target.closest('#hdq-job-emoji');if(currentEmoji){openEmojiPicker(currentEmoji,e=>{S.emoji=e;logJobActivity('Job emoji updated',e||'Removed');refreshJobEmoji();save()});return}
+ const action=e.target.closest('[data-hdq-action]');if(action){const act=action.dataset.hdqAction,id=action.dataset.id,c=S.cands.find(x=>String(x.id)===String(id));if(act==='save-view'){saveCurrentView();return}if(act==='delete-view'){deleteCurrentView();return}if(!c)return;if(act==='view'){openCandidateDetail(id);return}if(act==='timeline'){showTimeline(c);return}if(act==='followup'){const v=prompt('Follow-up date (YYYY-MM-DD)',c.due||ymd(Date.now()));if(v===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Use YYYY-MM-DD.');return}c.due=v;c.ack=false;logActivity(c,'Follow-up scheduled',v);cands();return}}
+ const move=e.target.closest('[data-hdq-move]');if(move&&move.value){const c=S.cands.find(x=>String(x.id)===String(move.dataset.hdqMove));if(c){setStatus(c,move.value);save();cands();toast('Candidate moved to '+move.value)}return}
+ const timeline=e.target.closest('[data-hdq-detail-timeline]');if(timeline){const c=S.cands.find(x=>String(x.id)===String(timeline.dataset.hdqDetailTimeline));if(c)showTimeline(c);return}
+ if(!e.target.closest('.hdq-emoji-picker')&&!e.target.closest('[data-hdq-emoji]'))closeEmojiPicker();
+});
+function logJobActivity(action,detail){S.activity=Array.isArray(S.activity)?S.activity:[];S.activity.push({at:Date.now(),action,detail});save()}
+document.addEventListener('change',e=>{const move=e.target.closest('[data-hdq-move]');if(!move||!move.value)return;const c=S.cands.find(x=>String(x.id)===String(move.dataset.hdqMove));if(c){const next=move.value;setStatus(c,next);save();cands();toast('Candidate moved to '+next)}});
+function saveCurrentView(){const name=prompt('Name this saved candidate view','My candidate view');if(!name||!name.trim())return;S.savedViews=Array.isArray(S.savedViews)?S.savedViews:[];S.savedViews.push({name:name.trim(),filters:{q:CF.q||'',st:CF.st||'',min:Number(CF.min)||0,sort:CF.sort||T.sort||'score',src:CF.src||''}});save();cands();toast('View saved')}
+function deleteCurrentView(){const select=$id('hdq-view-select'),i=Number(select?.value);if(!select||!select.value||!S.savedViews?.[i]){toast('Choose a saved view first.');return}if(!confirm('Delete saved view "'+S.savedViews[i].name+'"?'))return;S.savedViews.splice(i,1);save();cands();toast('Saved view deleted')}
+function showTimeline(c){const j=findJobForCandidate(c),events=[];(c.activity||[]).forEach(a=>events.push({at:a.at,title:a.action,detail:a.detail}));(c.history||[]).forEach(h=>events.push({at:h.at,title:'Stage: '+h.from+' → '+h.to,detail:'Pipeline stage changed'}));Object.entries(c.ts||{}).forEach(([stage,at])=>{if(!(c.history||[]).some(h=>h.to===stage&&h.at===at))events.push({at,title:'Reached '+stage,detail:'Stage timestamp'})});if(c.due)events.push({at:Date.now(),title:'Follow-up due '+c.due,detail:'Current follow-up date'});events.sort((a,b)=>Number(b.at||0)-Number(a.at||0));const root=$id('hdq-timeline');root.innerHTML=`<div class="hdq-timeline-panel"><div class="row" style="justify-content:space-between"><div><div class="sub">ACTIVITY · ${esc(j?.name||'Job')}</div><h2 style="margin:2px 0">${esc(c.emoji||'👤')} ${esc(c.name)}</h2></div><button class="btn s" type="button" data-hdq-close-timeline>Close ✕</button></div><div class="sub">${events.length} recorded event(s)</div>${events.length?events.map(e=>`<div class="hdq-timeline-item"><b>${esc(e.title)}</b><div class="sub">${new Date(Number(e.at)||Date.now()).toLocaleString()}</div><div>${esc(e.detail||'')}</div></div>`).join(''):'<p class="sub">No activity yet. Stage changes and quick actions will appear here.</p>'}</div>`;root.classList.remove('hide')}
+if(!$id('hdq-timeline')){const m=document.createElement('div');m.id='hdq-timeline';m.className='hdq-timeline hide';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-hdq-close-timeline]'))m.classList.add('hide')})}
+// Calendar added to the existing Board tab; dates are built in the browser's local timezone.
+function renderFollowupCalendar(){const root=$id('t4');if(!root)return;root.querySelector('.hdq-calendar')?.remove();const year=HDQ.calendarMonth.getFullYear(),month=HDQ.calendarMonth.getMonth(),first=new Date(year,month,1),start=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();const events=ALL.jobs.flatMap(j=>(j.cands||[]).filter(c=>c.due).map(c=>({c,j,due:c.due})));const byDate={};events.forEach(e=>(byDate[e.due]||(byDate[e.due]=[])).push(e));const today=ymd(Date.now());let cells='';for(let i=0;i<42;i++){let day,dt,muted=false;if(i<start){day=prevDays-start+i+1;dt=ymd(new Date(year,month-1,day));muted=true}else if(i>=start+days){day=i-(start+days)+1;dt=ymd(new Date(year,month+1,day));muted=true}else{day=i-start+1;dt=ymd(new Date(year,month,day))}const list=byDate[dt]||[];cells+=`<div class="hdq-cal-day ${muted?'muted':''} ${dt===today?'today':''}"><b>${day}</b>${list.slice(0,2).map(x=>`<button class="hdq-cal-event" type="button" data-hdq-cal-candidate="${esc(x.c.id)}" data-hdq-cal-job="${esc(x.j.id)}">${esc((x.c.emoji||'')+' '+x.c.name)}</button>`).join('')}${list.length>2?`<span class="sub">+${list.length-2}</span>`:''}</div>`}const card=document.createElement('div');card.className='card hdq-calendar';card.innerHTML=`<div class="row" style="justify-content:space-between"><div><h3 style="margin:0">📅 Follow-up calendar</h3><div class="sub">${events.length} scheduled follow-up(s) across all jobs</div></div><div class="row"><button class="btn s" type="button" data-hdq-month="-1">‹</button><b>${HDQ.calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="btn s" type="button" data-hdq-month="1">›</button></div></div><div class="hdq-cal-grid" style="margin-top:8px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b class="sub" style="text-align:center">${d}</b>`).join('')}${cells}</div><div class="sub" style="margin-top:6px">Select a candidate on a date to open their profile.</div>`;root.prepend(card);}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-hdq-month]');if(m){HDQ.calendarMonth.setMonth(HDQ.calendarMonth.getMonth()+Number(m.dataset.hdqMonth));renderFollowupCalendar()}const ev=e.target.closest('[data-hdq-cal-candidate]');if(ev){const j=ALL.jobs.find(x=>String(x.id)===String(ev.dataset.hdqCalJob)),c=j?.cands.find(x=>String(x.id)===String(ev.dataset.hdqCalCandidate));if(j&&c){openJob(j,2);setTimeout(()=>openCandidateDetail(c.id),0)}}});
+// Studio custom sections are rendered into the existing Settings panel.
+SEC.Emojis=[];SEC.Modules=[];SEC.Presets=[];
+const baseRenderStudio=renderStudio;
+function studioExtra(){const set=$id('set'),anchor=set?.querySelector('.stabs');if(!anchor)return;let html='';
+ if(SECT==='Emojis'){
+  html=`<div class="card"><h3>Navigation icons</h3><div class="row" style="flex-wrap:wrap">${tabs.map((t,i)=>`<label class="fld" style="min-width:130px;flex:1"><span class="sub">${esc(t)}</span><button class="hdq-emoji-btn" data-hdq-nav-emoji="${i}" type="button">${esc(T.navEmojis?.[i]||'＋')} Choose icon</button></label>`).join('')}</div></div><div class="card"><h3>Pipeline stage icons</h3>${ST.map(st=>`<div class="row" style="justify-content:space-between;padding:5px 0"><b>${esc(st)}</b><button class="hdq-emoji-btn" type="button" data-hdq-stage-emoji="${esc(st)}">${esc(T.stageEmojis?.[st]||'＋')} Choose</button></div>`).join('')}<p class="sub">Job and candidate emojis can be changed from their cards using the small emoji button or the candidate quick menu.</p></div>`;
+ }else if(SECT==='Modules'){
+  html=`<div class="card"><h3>Show / hide workspace modules</h3><p class="sub">Hidden modules are removed from the navigation and page. You can restore them here at any time.</p><div class="hdq-module-controls">${HDQ.modules.map(([i,label])=>`<label><input type="checkbox" data-hdq-module="${i}" ${!(T.hiddenModules||[]).includes(i)?'checked':''} ${i==='0'?'disabled':''}><span>${esc(label)}</span></label>`).join('')}</div><p class="sub">JD is kept available as the primary entry point. Studio remains available from the header.</p></div>`;
+ }else if(SECT==='Presets'){
+  const custom=T.workspacePresets||[];html=`<div class="card"><h3>Quick workspace presets</h3><div class="hdq-preset-grid">${Object.entries(HDQ.presets).map(([name,settings])=>`<button type="button" class="hdq-preset" data-hdq-preset="${esc(name)}"><b>${name}</b><small>${name==='Sourcing'?'Fast search and compact sourcing cards':name==='Screening'?'Detailed candidate evaluation':name==='Client review'?'Shortlists and client presentation':'Calendar and pending actions'}</small></button>`).join('')}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h3>My presets</h3><button class="btn s" type="button" data-hdq-preset-save>Save current setup</button></div>${custom.length?custom.map((p,i)=>`<div class="row" style="margin:6px 0"><b style="flex:1">${esc(p.name)}</b><button class="btn s" data-hdq-preset-custom="${i}">Apply</button><button class="btn s" data-hdq-preset-delete="${i}">Delete</button></div>`).join(''):'<p class="sub">No personal presets saved yet.</p>'}</div>`;
+ }
+ if(SECT==='Components'){
+  const labels=[['jd','JD'],['sourcing','Sourcing'],['candidates','Candidates'],['pipeline','Pipeline'],['board','Board'],['stats','Stats'],['dashboard','Dashboard']];
+  html+=`<div class="card"><h3>Section transparency</h3><div class="hdq-opacity-grid">${labels.map(([k,l])=>`<label><b>${l}</b><input type="range" min="20" max="100" step="5" value="${Math.round((T.sectionOpacity?.[k]??.82)*100)}" data-hdq-opacity="${k}"><span class="sub" data-hdq-opacity-label="${k}">${Math.round((T.sectionOpacity?.[k]??.82)*100)}%</span></label>`).join('')}</div></div>`;
+ }
+ anchor.insertAdjacentHTML('afterend',html);
+}
+renderStudio=function(){baseRenderStudio();studioExtra();applyUxStyles()};
+// Add new sections in a clear order after the original tabs.
+// Studio controls are handled before the original catch-all click handler.
+const setEl=$id('set'),baseStudioClick=setEl.onclick;
+setEl.onclick=function(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hdqAction){if(d.hdqAction==='close-emoji')closeEmojiPicker();return}
+ if(d.hdqPreset){applyWorkspacePreset(d.hdqPreset);return}
+ if(d.hdqPresetSave!==undefined){saveWorkspacePreset();return}
+ if(d.hdqPresetCustom!==undefined){applyCustomPreset(Number(d.hdqPresetCustom));return}
+ if(d.hdqPresetDelete!==undefined){deleteCustomPreset(Number(d.hdqPresetDelete));return}
+ if(d.hdqNavEmoji!==undefined||d.hdqStageEmoji!==undefined){return}
+ if(d.sec){baseStudioClick.call(this,e);return}
+ baseStudioClick.call(this,e);
+};
+setEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.hdqModule!==undefined){const i=String(t.dataset.hdqModule),h=new Set((T.hiddenModules||[]).map(String));if(t.checked)h.delete(i);else h.add(i);T.hiddenModules=[...h];svT();applyUxStyles();if(!$id('set').classList.contains('hide'))renderStudio();return}if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%';return}});
+setEl.addEventListener('input',e=>{const t=e.target;if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%'}});
+function applyWorkspacePreset(name){const settings=HDQ.presets[name];if(!settings)return;Object.assign(T,settings);applyT();applyUxStyles();svT();if(!$id('set').classList.contains('hide'))renderStudio();go(Number(settings.tab));toast(name+' workspace applied')}
+function saveWorkspacePreset(){const name=prompt('Name this workspace preset','My workspace');if(!name||!name.trim())return;const keys=['density','candidateCardLayout','collapseGuides','showDetails','showMatch','compactLabels','formGap','tableGap'];const settings={};keys.forEach(k=>settings[k]=T[k]);settings.tab=TAB;T.workspacePresets=T.workspacePresets||[];T.workspacePresets.push({name:name.trim(),settings});svT();renderStudio();toast('Workspace preset saved')}
+function applyCustomPreset(i){const p=T.workspacePresets?.[i];if(!p)return;Object.assign(T,p.settings||{});applyT();applyUxStyles();svT();renderStudio();if(T.tab&&T.tab!=='auto')go(Number(T.tab));toast('Workspace preset applied')}
+function deleteCustomPreset(i){if(!T.workspacePresets?.[i])return;if(!confirm('Delete this workspace preset?'))return;T.workspacePresets.splice(i,1);svT();renderStudio()}
+// User actions in dynamically-rendered candidate/job cards.
+// Add the compact guide toggle and apply custom settings immediately.
+if($id('hdq-guides-toggle'))$id('hdq-guides-toggle').onclick=()=>{T.collapseGuides=!T.collapseGuides;svT();applyUxStyles()};
+// Attach section opacity and nav emoji entries to Studio after every open.
+const oldOpenS=openS;openS=function(v){const r=oldOpenS(v);if(v){refreshNavEmojis();refreshJobEmoji()}return r};
+// Job emoji button in the header; candidate/job data are persisted under the existing hd1 key.
+// Candidate card decorations are rerun after the existing tab navigation function.
+const oldGo=go;go=function(i){const r=oldGo(i);applyUxStyles();if(i===2)decorateAll();if(i===4)renderFollowupCalendar();return r};
+// Job selector updates retain emoji-prefixed names and the same IDs.
+const oldJsel=jsel;jsel=function(){const r=oldJsel();refreshJobEmoji();return r};
+// Re-apply after startup render (without changing either storage key).
+applyT();applyUxStyles();refreshNavEmojis();refreshJobEmoji();
+})();
+
+</script>
+</body></html>
