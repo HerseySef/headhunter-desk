@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headhunter Desk · Recruitment Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.09-unified-profile-assessment-1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.09-plain-chatgpt-assessment-1">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
@@ -256,6 +256,9 @@ html[data-navlayout=compact] .navw nav{padding-top:4px!important;padding-bottom:
 .ic-question{border:1px solid var(--bd);border-radius:9px;margin:7px 0;background:color-mix(in srgb,var(--card) 82%,transparent)}.ic-question summary{padding:9px 11px;cursor:pointer;font-weight:600}.ic-qbody{padding:0 11px 11px}.ic-qbody p{margin:6px 0;font-size:13px}.ic-qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ic-qgrid>div{min-width:0}.ic-qgrid ul{margin:4px 0 4px 18px;padding:0;font-size:12px}.ic-question select{max-width:130px;min-height:34px;padding:5px}.ic-question textarea{min-height:56px;font-size:12px;padding:7px}.ic-scorebox{border:1px solid var(--bd);border-radius:10px;padding:11px;margin-top:12px;background:color-mix(in srgb,var(--bg) 45%,transparent)}.ic-scorebox label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:7px 0}.ic-scorebox select,.ic-scorebox textarea{margin-top:4px}.ic-scorebox textarea{min-height:72px}.ic-muted{font-size:11px;color:var(--mu)}.ic-claim{border-left:3px solid var(--ac);padding:8px 10px;margin:7px 0;background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:0 8px 8px 0}
 @media(max-width:640px){.ic-qgrid{grid-template-columns:1fr}.ic-matrix{min-width:590px}.ic-matrix-wrap{overflow-x:auto}.ic-wrap{padding:10px}}
 
+
+/* Plain ChatGPT response import */
+#aiResult{min-height:190px;white-space:pre-wrap;line-height:1.5;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}#aiImportMsg:empty{display:none}#aiImportMsg{white-space:pre-wrap;margin-top:7px}.ai-section .ai-hint{max-width:80ch}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -324,17 +327,22 @@ function beginHandoff(type,title,instructions,input,exampleData,meta={}){
  const requestId=makeRequestId(),envelope={app:APP_NAME,schemaVersion:AI_SCHEMA_VERSION,type,requestId,jobId:S.id,jobName:S.name||"Job",data:exampleData};
  const prompt=type==="jd_requirements"
   ?[instructions,"","Return NORMAL READABLE TEXT, NOT JSON. Use these exact headings and put one item per bullet line:","Job titles / synonyms:","- Example title","Must-have requirements:","- Example essential requirement","Nice-to-have requirements:","- Example preferred requirement","Location: [location or Not specified]","Seniority / experience: [level and experience or Not specified]","Do not add commentary or Markdown tables.","","INPUT DATA:",JSON.stringify(input,null,2)].join("\n")
+  :type==="candidate_scoring"
+  ?[instructions,"","OUTPUT FORMAT — NORMAL READABLE TEXT ONLY. Do NOT return JSON, code blocks, escaped text, or a schema.","Use one section per candidate, separated by a blank line and a line containing ---.","For EVERY candidate use these labels (keep the Candidate ID or Profile number exactly):","Candidate ID: [exact ID from input, for an existing candidate]","Profile number: [1-based number from input, for a new pasted profile]","Candidate name: [name]","Fit score: [0–100]%","Current title:","Company:","Relevant experience:","Location:","Overall assessment:","Strong matches:","- ...","Transferable experience:","- ...","Gaps / not evidenced:","- ...","Evidence confidence: [High / Medium / Low]","Points to verify:","- ...","Keep the score numeric and explicit. If a field is not available, write Not evidenced. Do not invent details. Do not omit any candidate.","","INPUT DATA:",JSON.stringify(input,null,2)].join("\n")
   :[instructions,"","Return exactly one valid JSON object. Do not use Markdown fences or add commentary. Preserve app, schemaVersion, type, requestId, jobId and jobName exactly as shown in the output template. Put the requested result only inside data.","","OUTPUT TEMPLATE (replace only data values):",JSON.stringify(envelope,null,2),"","INPUT DATA:",JSON.stringify(input,null,2)].join("\n");
  pendingAI={type,title,requestId,jobId:S.id,mode:meta.mode||"",candidateId:meta.candidateId||null,blocks:meta.blocks||null,selectedIds:meta.selectedIds||null,candidateIds:meta.candidateIds||null,language:meta.language||null,templateName:meta.templateName||null};
  renderHandoff(prompt,title);return pendingAI;
 }
 function renderHandoff(prompt,title){
  const root=$("aiHandoff");
- root.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="font-size:18px;margin:0">${esc(title||"ChatGPT handoff")}</h3><div class="ai-hint">Copy the prompt into ChatGPT. Paste its normal text answer below (JSON is also accepted) and import it into this job.</div></div><button class="btn s" id="aiClose">Close ✕</button></div>
+ const normalText=pendingAI?.type==="candidate_scoring"||pendingAI?.type==="jd_requirements";
+ const importHint= pendingAI?.type==="candidate_scoring" ? "Paste ChatGPT’s readable assessment. Headings and bullets are enough — no JSON, code block or special formatting." : pendingAI?.type==="jd_requirements" ? "Paste ChatGPT’s normal text answer using the requested headings. JSON is also accepted." : "Paste ChatGPT’s answer below. JSON is accepted for this workflow.";
+ const importPlaceholder=pendingAI?.type==="candidate_scoring" ? "Paste the candidate assessment here — normal ChatGPT text is fine…" : "Paste ChatGPT’s answer here…";
+ root.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="font-size:18px;margin:0">${esc(title||"ChatGPT handoff")}</h3><div class="ai-hint">Copy the prompt into ChatGPT. Paste its answer below and import it into this job.</div></div><button class="btn s" id="aiClose">Close ✕</button></div>
  <div class="row" style="margin:10px 0"><button class="btn" id="aiCopy">Copy ChatGPT Prompt</button><button class="btn s" id="aiOpen">Open ChatGPT ↗</button><span class="ind">No API key or separate API billing</span></div>
  <label class="sub" for="aiPrompt">Prompt to send to ChatGPT</label><textarea id="aiPrompt" spellcheck="false">${esc(prompt)}</textarea>
- <div class="ai-section"><h3>Import ChatGPT Results</h3><p class="ai-hint">Paste ChatGPT’s answer in normal text or JSON. For JD analysis, ordinary headings and bullet points are enough; no JSON file or special formatting is required.</p><textarea id="aiResult" placeholder="Paste ChatGPT’s normal answer here… (JSON also works)" spellcheck="false"></textarea><div class="row"><button class="btn" id="aiImport">Import ChatGPT Results</button><button class="btn s" id="aiClear">Clear response</button></div><div id="aiImportMsg" class="ai-error" aria-live="polite"></div></div>
- <p class="ai-hint" style="margin-top:14px">This is a manual handoff. The standalone HTML cannot read the ChatGPT conversation automatically; you control what is copied and imported.</p>`;
+ <div class="ai-section"><h3>Import ChatGPT Results</h3><p class="ai-hint">${importHint}</p><textarea id="aiResult" placeholder="${importPlaceholder}" spellcheck="true"></textarea><div class="row"><button class="btn" id="aiImport">Import ChatGPT Results</button><button class="btn s" id="aiClear">Clear response</button></div><div id="aiImportMsg" class="ai-error" aria-live="polite"></div></div>
+ <p class="ai-hint" style="margin-top:14px">Manual handoff: the standalone workspace cannot read this conversation automatically. You choose what to copy and import.</p>`;
  root.classList.remove("hide");
  $("aiClose").onclick=()=>root.classList.add("hide");
  $("aiCopy").onclick=()=>copy($("aiPrompt").value);
@@ -382,13 +390,112 @@ function parsePlainJdRequirements(raw){
  if(!sections.titles.length&&!sections.must.length)throw new Error("I couldn't identify the sections. Please paste the answer with headings: Job titles / synonyms, Must-have requirements, Nice-to-have requirements, Location, and Seniority / experience.");
  return sections;
 }
+function splitAssessmentBlocks(text){
+ const lines=String(text||"").replace(/\r/g,"").split("\n");
+ const idStarts=[],profileStarts=[],headingStarts=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();
+  if(/^(?:#{1,5}\s*)?candidate\s+id\s*:\s*\S/i.test(line))idStarts.push(i);
+  if(/^(?:#{1,5}\s*)?profile\s+number\s*:\s*\d+/i.test(line))profileStarts.push(i);
+  if(/^(?:#{1,5}\s*)?(?:candidate\s*(?:assessment\s*)?(?:\d+|#\s*\d+)?\s*[:—–-]\s*\S|profile\s*#?\s*\d+\s*[:—–-]?\s*\S)/i.test(line))headingStarts.push(i);
+ }
+ // Prefer stable IDs/profile numbers. If headings are included as well, do not split one candidate into two blocks.
+ const starts=idStarts.length?idStarts:(profileStarts.length?profileStarts:headingStarts);
+ if(!starts.length)return [String(text||"").trim()].filter(Boolean);
+ const out=[];
+ if(lines.slice(0,starts[0]).join("\n").trim())out.push(lines.slice(0,starts[0]).join("\n").trim());
+ starts.forEach((st,i)=>{const end=starts[i+1]??lines.length;const part=lines.slice(st,end).join("\n").trim();if(part)out.push(part)});
+ return out;
+}
+function readLabelValue(block,labels){
+ const pattern=new RegExp("^(?:#{1,5}\\s*)?(?:"+labels.join("|")+")\\s*[:–—-]\\s*(.*)$","i");
+ for(const line of block.split("\n")){const m=line.trim().match(pattern);if(m&&m[1].trim())return m[1].trim().replace(/^\*\*(.*)\*\*$/,"$1")}
+ return "";
+}
+function readListSection(block,labels){
+ const lines=block.split("\n"),head=new RegExp("^(?:#{1,5}\\s*)?(?:"+labels.join("|")+")\\s*[:–—-]?\\s*(.*)$","i");
+ const stop=/^(?:#{1,5}\s*)?(?:candidate(?:\s+id|\s+name)?|profile\s*(?:number|#)?|fit\s+score|match\s+score|overall\s+fit|current\s+title|headline|company|relevant\s+experience|location|overall\s+assessment|summary|strong\s+matches|key\s+strengths|matched\s+requirements|direct\s+evidence|transferable\s+experience|transferable\s+skills|gaps?(?:\s*\/?\s*not\s+evidenced)?|not\s+evidenced|missing\s+requirements|evidence\s+confidence|points\s+to\s+verify|concerns|recommendation|years?\s+of\s+experience)\s*[:–—-]/i;
+ for(let i=0;i<lines.length;i++){
+  const m=lines[i].trim().match(head);if(!m)continue;
+  const out=[];if(m[1].trim())out.push(m[1].trim());
+  for(let j=i+1;j<lines.length;j++){const line=lines[j].trim();if(stop.test(line))break;if(!line){if(out.length)break;continue}if(/^---+$/.test(line))break;out.push(line.replace(/^\s*(?:[-*•▪◦]+|\d+[.)])\s*/,"").replace(/^\*\*(.*?)\*\*$/,"$1").trim())}
+  return out.filter(Boolean).map(x=>x.replace(/\s+/g," "));
+ }
+ return [];
+}
+function parsePlainCandidateScoring(raw,p){
+ const text=decodePastedText(raw).replace(/\u00a0/g," ").replace(/\r/g,"").replace(/^```(?:text|markdown)?\s*/i,"").replace(/\s*```$/i,"").trim();
+ if(!text)throw new Error("Paste ChatGPT’s candidate assessment first.");
+ const blocks=splitAssessmentBlocks(text);
+ const parsed=blocks.map((block,index)=>{
+  const id=readLabelValue(block,["candidate\\s*id","record\\s*id"]);
+  const profileNo=readLabelValue(block,["profile\\s*(?:number|#)","source\\s*index","profile\\s*index"]);
+  const heading=block.split("\n").map(x=>x.trim()).find(x=>/^(?:#{1,5}\s*)?(?:candidate|profile)\b/i.test(x))||"";
+  let name=readLabelValue(block,["candidate\\s*name","name"]);
+  if(!name&&heading)name=heading.replace(/^#{1,5}\s*/,"").replace(/^candidate(?:\s+assessment)?\s*(?:\d+|#\s*\d+)?\s*[:—–-]?\s*/i,"").replace(/^profile\s*#?\s*\d+\s*[:—–-]?\s*/i,"").trim();
+  name=name.replace(/^\*\*(.*)\*\*$/,"$1").trim();
+  const scoreLine=readLabelValue(block,["fit\\s*score","match\\s*score","suitability\\s*score","overall\\s*fit","fitability","score"]);
+  const scoreMatch=scoreLine.match(/(?:^|[^\d])(100|\d{1,2})(?:\s*%|\s*\/\s*100|\s+out\s+of\s+100)?(?:\b|$)/i)||block.match(/(?:fit|match|suitability)\s*(?:score|rating)?\s*[:–—-]?\s*(100|\d{1,2})\s*(?:%|\/\s*100|out of 100)/i);
+  const score=scoreMatch?Number(scoreMatch[1]):NaN;
+  const matched=readListSection(block,["strong\\s+matches","key\\s+strengths","matched\\s+requirements","strengths","direct\\s+evidence","direct\\s+matches"]);
+  const transferable=readListSection(block,["transferable\\s+experience","transferable\\s+skills","industry\\s+transferability"]);
+  const missing=readListSection(block,["gaps?\\s*\\/?\\s*not\\s+evidenced","gaps?","not\\s+evidenced","missing\\s+requirements","areas?\\s+to\\s+verify"]);
+  const concerns=readListSection(block,["points?\\s+to\\s+verify","concerns?","risks?","potential\\s+concerns"]);
+  const summary=readLabelValue(block,["overall\\s+assessment","assessment\\s+summary","fit\\s+summary","summary","recommendation"]);
+  const why=summary||block.split("\n").filter(x=>x.trim()&&!/^(?:candidate|profile|fit score|match score|strong matches|transferable experience|gaps|evidence confidence|points to verify)/i.test(x.trim())).slice(0,5).join(" ").replace(/\s+/g," ").slice(0,1800);
+  const evidenceConfidence=readLabelValue(block,["evidence\\s+confidence","confidence"]);
+  const headline=readLabelValue(block,["current\\s+title","headline","title"]);
+  const company=readLabelValue(block,["company","current\\s+company","employer"]);
+  const yearsLine=readLabelValue(block,["relevant\\s+experience","years?\\s+of\\s+experience","experience"]);
+  const yearsMatch=yearsLine.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)/i);
+  const location=readLabelValue(block,["location","based\\s+in"]);
+  return {block,index,candidateId:id,profileNo,name,score,matched,transferable,missing,concerns,summary:why,why,evidenceConfidence,headline,company,years:yearsMatch?Number(yearsMatch[1]):null,location};
+ });
+ if(!parsed.length)throw new Error("No candidate assessment section was found. Paste ChatGPT’s readable candidate assessment with a Candidate name and Fit score for each profile.");
+ let targets=[];
+ if(p.mode==="existing"){
+  const map=new Map(S.cands.map(c=>[String(c.id),c]));
+  targets=(p.candidateIds||[]).map(id=>map.get(String(id))).filter(Boolean);
+  if(!targets.length)throw new Error("The candidates for this assessment are no longer in the active job. Re-prepare the assessment prompt.");
+ }
+ const result=[];
+ if(p.mode==="existing"){
+  const used=new Set();
+  parsed.forEach((x,i)=>{
+   let c=x.candidateId?targets.find(y=>String(y.id)===String(x.candidateId)):null;
+   if(!c&&x.name)c=targets.find(y=>!used.has(String(y.id))&&y.name.toLowerCase().trim()===x.name.toLowerCase().trim());
+   if(!c&&targets.length===1&&parsed.length===1)c=targets[0];
+   if(!c&&targets.length===parsed.length&&!x.candidateId&&!x.name)c=targets[i];
+   if(!c)throw new Error("Could not match candidate section "+(i+1)+" to a saved profile. Keep its Candidate ID line from the prompt, or include the candidate’s exact name.");
+   if(used.has(String(c.id)))throw new Error("The response contains a duplicate assessment for "+c.name+".");used.add(String(c.id));
+   if(!Number.isFinite(x.score)||x.score<0||x.score>100)throw new Error("Could not find a fit score from 0–100 for "+(x.name||c.name)+". Add a line such as ‘Fit score: 82%’.");
+   result.push({candidateId:String(c.id),name:x.name||c.name,headline:x.headline||c.headline||"",company:x.company||c.company||"",score:x.score,years:x.years??c.years??null,location:x.location||c.location||"",matched:x.matched.length?x.matched:((c.matched||[]).length?c.matched:["No separate matches itemized; see overall assessment"]),missing:x.missing.length?x.missing:((c.missing||[]).length?c.missing:["No separate gaps itemized; verify during screening"]),transferableEvidence:x.transferable.join("; "),evidenceConfidence:x.evidenceConfidence||"Medium",concerns:x.concerns,why:x.why||x.summary||"Imported from readable ChatGPT assessment.",summary:x.summary||x.why||"Assessment imported from ChatGPT."});
+  });
+  const required=(p.candidateIds||[]).filter(id=>targets.some(c=>String(c.id)===String(id)));
+  const missing=required.filter(id=>!used.has(String(id)));
+  if(missing.length)throw new Error("The response includes "+used.size+" of "+required.length+" requested candidates. Add the missing candidate sections before importing.");
+ }else{
+  const blocksIn=p.blocks||[];
+  parsed.forEach((x,i)=>{
+   let idx=x.profileNo!==""?Number(x.profileNo):NaN;
+   if(Number.isFinite(idx)&&idx>=1)idx-=1;
+   if(!Number.isInteger(idx)||idx<0||idx>=blocksIn.length)idx=(parsed.length===blocksIn.length?i:NaN);
+   if(!Number.isInteger(idx))throw new Error("Include ‘Profile number: 1’ for each result so it can be matched to the pasted profile.");
+   const b=blocksIn[idx];if(!Number.isFinite(x.score)||x.score<0||x.score>100)throw new Error("Add an explicit Fit score (0–100%) for each candidate.");
+   result.push({sourceIndex:idx,name:x.name||b.split(/\r?\n/)[0].split("|")[0].trim()||"Candidate",headline:x.headline,company:x.company,score:x.score,years:x.years,location:x.location,matched:x.matched.length?x.matched:["See assessment summary"],missing:x.missing.length?x.missing:["No separate gaps listed"],transferableEvidence:x.transferable.join("; "),evidenceConfidence:x.evidenceConfidence||"Medium",concerns:x.concerns,why:x.why,summary:x.summary});
+  });
+  if(result.length!==blocksIn.length)throw new Error("Expected "+blocksIn.length+" candidate sections; received "+result.length+". Add one section per profile.");
+ }
+ return result;
+}
 function readAIResponse(){
  if(!pendingAI)throw new Error("There is no pending ChatGPT request. Prepare a prompt first.");
  if(String(S.id)!==String(pendingAI.jobId))throw new Error("You have switched to another job. Return to the job that created this prompt before importing its response.");
  const raw=decodePastedText($("aiResult").value);if(!raw)throw new Error("Paste ChatGPT's answer first.");
  let o=null;try{o=JSON.parse(raw)}catch(e){
   if(pendingAI.type==="jd_requirements")return parsePlainJdRequirements(raw);
-  throw new Error("For this workflow, paste the complete structured JSON response. Plain-text import is currently supported for JD requirements.");
+  if(pendingAI.type==="candidate_scoring")return parsePlainCandidateScoring(raw,pendingAI);
+  throw new Error("This workflow currently expects its requested result format. Candidate scoring and JD analysis accept ordinary readable text.");
  }
  if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Expected one JSON object.");
  // JD analysis also accepts ordinary JSON without the Headhunter Desk envelope.
@@ -763,7 +870,7 @@ ASSESSMENT DIMENSIONS:
 SCORING CALIBRATION:
 90–100 = exceptional direct evidence across nearly all critical requirements; 75–89 = strong overall fit, including credible transferable/adjacent experience; 60–74 = plausible candidate with material but potentially bridgeable gaps; below 60 = significant gaps or insufficient evidence. Adjust for deal-breakers supplied in the requirements. Lack of a keyword alone is NOT evidence of lack of capability. Do not award points for assumptions: mark details 'not evidenced' when the profile does not establish them. Distinguish true gaps from information not supplied.
 
-Return, for every profile: sourceIndex, name, headline, company, score (0–100), years (number or null), location, matched[] (directly evidenced requirements), missing[] (only genuine gaps or not evidenced items, label uncertainty clearly), transferableEvidence (specific explanation of adjacent/transferable experience), evidenceConfidence ('High', 'Medium' or 'Low'), concerns[] (only material evidence-based concerns), why (2–4 concise sentences explaining the score and transferability), and summary (one factual sentence). Keep each sourceIndex exactly as supplied. Do not fabricate employers, dates, qualifications, metrics, skills, URLs or experience.`, {requirements:S.req,profiles:bl.map((text,sourceIndex)=>({sourceIndex,text:text.slice(0,18000)}))},shape,{mode:"new",blocks:bl});
+Return NORMAL READABLE TEXT, NOT JSON. Create one section per profile, separated by --- . Include Profile number: [1-based number from input], Candidate name, Fit score: [0–100]%, Current title, Company, Relevant experience, Location, Overall assessment, Strong matches (bullets), Transferable experience (bullets), Gaps / not evidenced (bullets), Evidence confidence, and Points to verify (bullets). Preserve the profile number exactly. Include every profile and an explicit numeric fit score. Do not add JSON, code fences or escaped text. Do not fabricate employers, dates, qualifications, metrics, skills, URLs or experience.`, {requirements:S.req,profiles:bl.map((text,sourceIndex)=>({sourceIndex,text:text.slice(0,18000)}))},shape,{mode:"new",blocks:bl});
  $("scm").textContent="Scoring prompt prepared. Import ChatGPT's evaluation to add candidates."};
 $("scLocal").onclick=()=>{if(!S.req){$("scm").textContent="Save JD requirements first.";return}const bl=$("paste").value.split(/^\s*---+\s*$/m).map(x=>x.trim()).filter(Boolean);if(!bl.length){$("scm").textContent="Paste at least one candidate profile.";return}scoreBlocksLocal(bl).forEach(c=>S.cands.push(c));S.cands.sort((a,b)=>b.score-a.score);save();$("paste").value="";$("scm").textContent="Quick keyword-only estimate saved. It does not assess transferable experience; use ChatGPT assessment for contextual evaluation.";cands()};
 
@@ -849,9 +956,27 @@ function editCandidate(id){const c=S.cands.find(x=>String(x.id)===String(id));if
  save();cands();toast('Candidate details updated')}
 function prepareCandidateRescore(candidates){
  const target=(candidates||[]).filter(Boolean);if(!target.length){toast('No candidates to assess');return}
- const input=target.map(c=>({candidateId:String(c.id),name:c.name,source:c.profileSource||c.src||'Profile',profileUrl:c.url||'',cvFileName:c.cvFileName||'',headline:c.headline||'',company:c.company||'',location:c.location||'',raw:(c.raw||'').slice(0,26000),currentScore:c.score,matched:c.matched||[],missing:c.missing||[],transferableEvidence:c.transferableEvidence||''}));
+ const input=target.map((c,index)=>({candidateId:String(c.id),profileNumber:index+1,name:c.name,source:c.profileSource||c.src||'Profile',profileUrl:c.url||'',cvFileName:c.cvFileName||'',headline:c.headline||'',company:c.company||'',location:c.location||'',raw:(c.raw||'').slice(0,26000),currentScore:c.score,matched:c.matched||[],missing:c.missing||[],transferableEvidence:c.transferableEvidence||''}));
  const shape=input.map(c=>({candidateId:c.candidateId,name:c.name,url:c.profileUrl,headline:c.headline,company:c.company,score:0,years:null,location:c.location,matched:[],missing:[],transferableEvidence:'',evidenceConfidence:'Medium',concerns:[],why:'',summary:''}));
- beginHandoff('candidate_scoring','Intelligent candidate assessment prompt',`Re-evaluate each candidate as an experienced recruitment consultant. Assess role suitability through evidence and professional judgment, not literal keyword matching. Each profile can come from an uploaded CV, a LinkedIn/public profile URL, or pasted profile text. For a supplied public profile URL, try to inspect the publicly accessible page or indexed public information using web access available in your ChatGPT session. LinkedIn often requires sign-in or blocks access; if you cannot access it, say so explicitly, do not pretend to have read it, and assess only the text provided in the input. For uploaded CVs, the extracted CV content is included in raw; the original binary file is not attached to this prompt. Absence of the exact JD wording is not a gap by itself. Recognize synonymous responsibilities, equivalent commercial outcomes, transferable capabilities, adjacent industries/products, comparable capital equipment/technical solutions, customer environments, buying cycles, territory scope and channel responsibility where supported by the CV.\n\nUse the requirements and weights supplied. Score must-haves at ${T.mustWeight||70}% and nice-to-haves at ${100-(T.mustWeight||70)}%. For each criterion distinguish: direct evidence, credible transferable evidence, not evidenced, or a genuine contradiction/gap. Do not treat 'not evidenced' as proof the candidate lacks the skill; reduce confidence and flag what needs screening instead. Avoid double-counting the same achievement across several requirements. Give credit for scale, complexity, progression and relevant outcomes only when stated.\n\nScore guide: 90–100 exceptional direct fit; 80–89 strong direct fit; 70–79 strong transferable fit with manageable gaps; 60–69 plausible but requires validation; 40–59 material gaps; below 40 weak evidence of core fit. Apply configured deal-breakers only when evidence confirms a breach. If location or years are unknown, flag for verification rather than assume failure. Do not invent facts, employers, dates, education, skills, metrics or contact data. Keep candidateId exactly. Return one object per candidate with candidateId, name (extract actual candidate name from CV where possible), headline, company, score (0–100), years (number or null), location, matched[], missing[], transferableEvidence (concrete evidence and how it transfers), evidenceConfidence ('High'/'Medium'/'Low'), concerns[], why (2–4 concise sentences) and summary (one factual sentence).`,{requirements:S.req,candidates:input},shape,{mode:'existing',candidateIds:target.map(c=>String(c.id))});
+ beginHandoff('candidate_scoring','Intelligent candidate assessment prompt',`Re-evaluate each candidate as an experienced recruitment consultant. Assess role suitability through evidence and professional judgment, not literal keyword matching. Each profile can come from an uploaded CV, a LinkedIn/public profile URL, or pasted profile text. For a supplied public profile URL, try to inspect the publicly accessible page or indexed public information using web access available in your ChatGPT session. LinkedIn often requires sign-in or blocks access; if you cannot access it, say so explicitly, do not pretend to have read it, and assess only the text provided in the input. For uploaded CVs, the extracted CV content is included in raw; the original binary file is not attached to this prompt. Absence of the exact JD wording is not a gap by itself. Recognize synonymous responsibilities, equivalent commercial outcomes, transferable capabilities, adjacent industries/products, comparable capital equipment/technical solutions, customer environments, buying cycles, territory scope and channel responsibility where supported by the CV.\n\nUse the requirements and weights supplied. Score must-haves at ${T.mustWeight||70}% and nice-to-haves at ${100-(T.mustWeight||70)}%. For each criterion distinguish: direct evidence, credible transferable evidence, not evidenced, or a genuine contradiction/gap. Do not treat 'not evidenced' as proof the candidate lacks the skill; reduce confidence and flag what needs screening instead. Avoid double-counting the same achievement across several requirements. Give credit for scale, complexity, progression and relevant outcomes only when stated.\n\nScore guide: 90–100 exceptional direct fit; 80–89 strong direct fit; 70–79 strong transferable fit with manageable gaps; 60–69 plausible but requires validation; 40–59 material gaps; below 40 weak evidence of core fit. Apply configured deal-breakers only when evidence confirms a breach. If location or years are unknown, flag for verification rather than assume failure. Do not invent facts, employers, dates, education, skills, metrics or contact data. Keep the candidate ID exactly as supplied. Return NORMAL READABLE TEXT, NOT JSON. Use a separate section per candidate, separated by a line containing --- . Use this exact compact format for each candidate:
+Candidate ID: [exact candidateId from input]
+Candidate name: [actual name from CV if evidenced]
+Fit score: [0–100]%
+Current title: ...
+Company: ...
+Relevant experience: ...
+Location: ...
+Overall assessment: ...
+Strong matches:
+- ...
+Transferable experience:
+- ...
+Gaps / not evidenced:
+- ...
+Evidence confidence: High / Medium / Low
+Points to verify:
+- ...
+Do not return JSON, escaped entities, code fences or a schema. Include every candidate and an explicit fit score. If a field is unknown, write Not evidenced. Do not fabricate information.`,{requirements:S.req,candidates:input},shape,{mode:'existing',candidateIds:target.map(c=>String(c.id))});
  $('scm').textContent='Assessment prompt prepared for '+target.length+' profile(s). CV text is included; public links are checked only if ChatGPT can access them.';
 }
 
