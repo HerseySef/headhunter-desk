@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headhunter Desk · Recruitment Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.10-master-ats-1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\g<1>2026.12.10-clean-navigation-1\2>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
@@ -318,7 +318,7 @@ if(!ALL.jobs.length)ALL.jobs.push({id:1,name:'Job 1',client:'',jd:'',req:null,ca
 const save=()=>{try{const payload=JSON.stringify(ALL);localStorage.setItem("hd1",payload);ind("Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));badge();return true}catch(e){ind("⚠ Save failed",1);toast("Could not save recruitment data. Export a backup in Studio → Data, then remove large images or old records.");return false}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
-const tabs=["1 · JD","2 · Sourcing","3 · Candidates","4 · Pipeline"];
+const tabs=["JD","Sourcing","Candidates","Pipeline"];
 tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>go(i);$("nav").appendChild(b)});
 const APP_NAME="Headhunter Desk",AI_SCHEMA_VERSION=1;
 let pendingAI=null;
@@ -927,7 +927,7 @@ function srcs(){const r=S.req;const g=$("srcs");if(!r){g.innerHTML='<div class="
 const col=s=>s>=75?"var(--ok)":s>=50?"var(--mid)":"var(--lo)";
 $("flt").innerHTML='<option value="">All stages</option>'+ST.map(s=>`<option>${s}</option>`).join("");$("flt").onchange=()=>pipe();
 let TAB=0;const SEL=new Set(),$$=s=>[...document.querySelectorAll(s)],ymd=d=>{if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},srcOf=(u,raw='')=>/CV uploaded:/i.test(raw)?'CV upload':/linkedin/i.test(u)?'LinkedIn':/github/i.test(u)?'GitHub':u?'Web':'Manual';
-const NT=['5 · Board','6 · Stats','Dashboard'];NT.forEach((t,i)=>{tabs.push(t);const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i+4);$('nav').appendChild(b)});
+const NT=['Board','Stats','Dashboard'];NT.forEach((t,i)=>{tabs.push(t);const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i+4);$('nav').appendChild(b)});
 function go(i){TAB=i;document.body.classList.remove('sl');tabs.forEach((_,k)=>{$('t'+k).classList.toggle('hide',k!==i);$('nav').children[k].classList.toggle('on',k===i)});const f=[null,srcs,cands,pipe,board,stats,jobs][i];f&&f()}
 function setStatus(c,s){if(c.status!==s){c.history=Array.isArray(c.history)?c.history:[];c.history.push({from:c.status||'New',to:s,at:Date.now()})}c.status=s;c.ts=c.ts||{};c.ack=false;if(s==='Rejected')c.ts.Rejected=c.ts.Rejected||Date.now();else ST.slice(1,ST.indexOf(s)+1).forEach(x=>{c.ts[x]=c.ts[x]||Date.now()});if(s==='Contacted'&&!c.due)c.due=ymd(Date.now()+(Number(T.followDays)||3)*864e5)}
 function roleTitleFromJD(text,req){
@@ -1198,7 +1198,7 @@ const HDQ={calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth()
 };
 const $id=id=>document.getElementById(id), qsa=s=>[...document.querySelectorAll(s)];
 // Safe defaults are additive: existing recruitment and theme fields are never replaced.
-const uxDefaults={density:'ultracompact',compactLabels:true,collapseGuides:true,formGap:7,tableGap:5,candidateCardLayout:'compact',navEmojis:['📄','🔎','👥','✉️','📋','📊','🏠'],stageEmojis:{New:'🆕',Contacted:'✉️',Replied:'💬',Interview:'🤝',Offer:'🏆',Rejected:'❌'},recentEmojis:HDQ.recent,hiddenModules:[],sectionOpacity:{jd:.84,sourcing:.78,candidates:.82,pipeline:.84,board:.82,stats:.84,dashboard:.84},workspacePresets:[]};
+const uxDefaults={density:'ultracompact',compactLabels:true,collapseGuides:true,formGap:7,tableGap:5,candidateCardLayout:'compact',navEmojis:['📄','🔎','👥','✉️','📋','📊','🏠','🗂️'],showNavIcons:false,stageEmojis:{New:'🆕',Contacted:'✉️',Replied:'💬',Interview:'🤝',Offer:'🏆',Rejected:'❌'},recentEmojis:HDQ.recent,hiddenModules:[],sectionOpacity:{jd:.84,sourcing:.78,candidates:.82,pipeline:.84,board:.82,stats:.84,dashboard:.84},workspacePresets:[]};
 Object.keys(uxDefaults).forEach(k=>{if(T[k]===undefined)T[k]=JSON.parse(JSON.stringify(uxDefaults[k]))});
 if(!Array.isArray(ALL.savedViews))ALL.savedViews=[];
 // User selected Ultra Compact as the initial working density.
@@ -1248,7 +1248,7 @@ function applyHiddenModules(){
  if(hidden.has(String(TAB))){const fallback=!hidden.has('6')?6:([0,1,2,3,4,5].find(i=>!hidden.has(String(i)))??0);go(fallback)}
 }
 function refreshNavEmojis(){
- const arr=T.navEmojis||[];tabs.forEach((label,i)=>{const b=$('nav').children[i];if(!b)return;b.dataset.hdqNavIndex=String(i);const em=arr[i]||'';b.textContent=(em?em+' ':'')+label});
+ const arr=T.navEmojis||[];tabs.forEach((label,i)=>{const b=$('nav').children[i];if(!b)return;b.dataset.hdqNavIndex=String(i);const em=T.showNavIcons?(arr[i]||''):'';b.textContent=(em?em+' ':'')+String(label).replace(/^\d+\s*[·•.-]\s*/, '');b.setAttribute('aria-label',String(label).replace(/^\d+\s*[·•.-]\s*/,''));});
 }
 function refreshJobEmoji(){const b=$id('hdq-job-emoji');if(b)b.textContent=S.emoji||'＋';if($id('js'))[...$('js').options].forEach(o=>{const j=ALL.jobs.find(x=>String(x.id)===String(o.value));if(j)o.textContent=(j.emoji?j.emoji+' ':'')+(j.name||'Job')+(j.client?' · '+j.client:'')})}
 function decorateGuides(){
@@ -1335,7 +1335,7 @@ SEC.Emojis=[];SEC.Modules=[];SEC.Presets=[];
 const baseRenderStudio=renderStudio;
 function studioExtra(){const set=$id('set'),anchor=set?.querySelector('.stabs');if(!anchor)return;let html='';
  if(SECT==='Emojis'){
-  html=`<div class="card"><h3>Navigation icons</h3><div class="row" style="flex-wrap:wrap">${tabs.map((t,i)=>`<label class="fld" style="min-width:130px;flex:1"><span class="sub">${esc(t)}</span><button class="hdq-emoji-btn" data-hdq-nav-emoji="${i}" type="button">${esc(T.navEmojis?.[i]||'＋')} Choose icon</button></label>`).join('')}</div></div><div class="card"><h3>Pipeline stage icons</h3>${ST.map(st=>`<div class="row" style="justify-content:space-between;padding:5px 0"><b>${esc(st)}</b><button class="hdq-emoji-btn" type="button" data-hdq-stage-emoji="${esc(st)}">${esc(T.stageEmojis?.[st]||'＋')} Choose</button></div>`).join('')}<p class="sub">Job and candidate emojis can be changed from their cards using the small emoji button or the candidate quick menu.</p></div>`;
+  html=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Navigation icons</h3><div class="sub">Words stay visible; icons are optional.</div></div><label class="row" style="gap:7px;align-items:center"><input type="checkbox" data-hdq-show-nav-icons ${T.showNavIcons?'checked':''} style="width:auto"><span>Show icons</span></label></div><div class="row" style="flex-wrap:wrap;margin-top:10px">${tabs.map((t,i)=>`<label class="fld" style="min-width:130px;flex:1"><span class="sub">${esc(String(t).replace(/^\d+\s*[·•.-]\s*/,''))}</span><button class="hdq-emoji-btn" data-hdq-nav-emoji="${i}" type="button">${esc(T.navEmojis?.[i]||'＋')} Choose icon</button></label>`).join('')}</div></div><div class="card"><h3>Pipeline stage icons</h3>${ST.map(st=>`<div class="row" style="justify-content:space-between;padding:5px 0"><b>${esc(st)}</b><button class="hdq-emoji-btn" type="button" data-hdq-stage-emoji="${esc(st)}">${esc(T.stageEmojis?.[st]||'＋')} Choose</button></div>`).join('')}<p class="sub">Job and candidate emojis can be changed from their cards using the small emoji button or the candidate quick menu.</p></div>`;
  }else if(SECT==='Modules'){
   html=`<div class="card"><h3>Show / hide workspace modules</h3><p class="sub">Hidden modules are removed from the navigation and page. You can restore them here at any time.</p><div class="hdq-module-controls">${HDQ.modules.map(([i,label])=>`<label><input type="checkbox" data-hdq-module="${i}" ${!(T.hiddenModules||[]).includes(i)?'checked':''} ${i==='0'?'disabled':''}><span>${esc(label)}</span></label>`).join('')}</div><p class="sub">JD is kept available as the primary entry point. Studio remains available from the header.</p></div>`;
  }else if(SECT==='Presets'){
@@ -1361,7 +1361,7 @@ setEl.onclick=function(e){const b=e.target.closest('button');if(!b)return;const 
  if(d.sec){baseStudioClick.call(this,e);return}
  baseStudioClick.call(this,e);
 };
-setEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.hdqModule!==undefined){const i=String(t.dataset.hdqModule),h=new Set((T.hiddenModules||[]).map(String));if(t.checked)h.delete(i);else h.add(i);T.hiddenModules=[...h];svT();applyUxStyles();if(!$id('set').classList.contains('hide'))renderStudio();return}if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%';return}});
+setEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.hdqShowNavIcons!==undefined){T.showNavIcons=!!t.checked;svT();refreshNavEmojis();return}if(t.dataset.hdqModule!==undefined){const i=String(t.dataset.hdqModule),h=new Set((T.hiddenModules||[]).map(String));if(t.checked)h.delete(i);else h.add(i);T.hiddenModules=[...h];svT();applyUxStyles();if(!$id('set').classList.contains('hide'))renderStudio();return}if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%';return}});
 setEl.addEventListener('input',e=>{const t=e.target;if(t.dataset.hdqOpacity){T.sectionOpacity=T.sectionOpacity||{};T.sectionOpacity[t.dataset.hdqOpacity]=Number(t.value)/100;svT();applyUxStyles();const l=setEl.querySelector(`[data-hdq-opacity-label="${t.dataset.hdqOpacity}"]`);if(l)l.textContent=t.value+'%'}});
 function applyWorkspacePreset(name){const settings=HDQ.presets[name];if(!settings)return;Object.assign(T,settings);applyT();applyUxStyles();svT();if(!$id('set').classList.contains('hide'))renderStudio();go(Number(settings.tab));toast(name+' workspace applied')}
 function saveWorkspacePreset(){const name=prompt('Name this workspace preset','My workspace');if(!name||!name.trim())return;const keys=['density','candidateCardLayout','collapseGuides','showDetails','showMatch','compactLabels','formGap','tableGap'];const settings={};keys.forEach(k=>settings[k]=T[k]);settings.tab=TAB;T.workspacePresets=T.workspacePresets||[];T.workspacePresets.push({name:name.trim(),settings});svT();renderStudio();toast('Workspace preset saved')}
@@ -1504,7 +1504,7 @@ function atsLinkPossibleDuplicate(c){
 function manageStages(){const action=prompt('Stage manager: type ADD, RENAME or REMOVE','ADD');if(!action)return;const mode=action.trim().toUpperCase();if(mode==='ADD'){const name=prompt('New stage name','Reference check');if(!name||!name.trim())return;const v=name.trim().slice(0,40);if(ST.some(x=>x.toLowerCase()===v.toLowerCase())){toast('That stage already exists');return}T.customStages=T.customStages||[];T.customStages.push(v);ST.splice(Math.max(0,ST.indexOf('Hired')),0,v);T.stageColors=T.stageColors||{};T.stageColors[v]='#64748b';svT?.();save();renderMasterPipeline();toast('Stage added')}else if(mode==='RENAME'){const old=prompt('Exact stage name to rename (custom stages only)',T.customStages?.[0]||'');if(!old)return;if(!T.customStages.includes(old)){toast('Only custom stages can be renamed');return}const n=prompt('New stage name',old);if(!n||!n.trim())return;allApps().forEach(({c})=>{if(c.status===old)c.status=n.trim()});T.customStages=T.customStages.map(x=>x===old?n.trim():x);ST.splice(ST.indexOf(old),1,n.trim());if(T.stageColors[old]){T.stageColors[n.trim()]=T.stageColors[old];delete T.stageColors[old]}save();svT?.();renderMasterPipeline();toast('Stage renamed')}else if(mode==='REMOVE'){const old=prompt('Exact custom stage to remove',T.customStages?.[0]||'');if(!old)return;if(!T.customStages.includes(old)){toast('Only custom stages can be removed');return}const target=prompt('Move applications to which stage?', 'New Lead');if(!target||!ST.includes(target)||target===old){toast('Choose a valid replacement stage');return}allApps().forEach(({c})=>{if(c.status===old)setStatus(c,target)});T.customStages=T.customStages.filter(x=>x!==old);ST.splice(ST.indexOf(old),1);delete T.stageColors[old];save();svT?.();renderMasterPipeline();toast('Stage removed and applications reassigned')}else toast('Type ADD, RENAME or REMOVE')}
 // Replace pipeline/dashboard entry with a new master view, keeping every existing tab intact.
 if(!$('t7'))$('t6').insertAdjacentHTML('afterend','<section id="t7" class="hide"></section>');
-if(!tabs.some(x=>/Master/.test(x))){tabs.push('8 · Master');const b=document.createElement('button');b.textContent='8 · Master';b.onclick=()=>go(7);$('nav').appendChild(b)}
+if(!tabs.some(x=>/Master/.test(x))){tabs.push('Master');const b=document.createElement('button');b.textContent='Master';b.onclick=()=>go(7);$('nav').appendChild(b)}
 const _go=go;go=function(i){if(i===7){TAB=7;document.body.classList.remove('sl');tabs.forEach((_,k)=>{$('t'+k)?.classList.toggle('hide',k!==7);$('nav').children[k]?.classList.toggle('on',k===7)});renderMasterPipeline();return}return _go(i)};
 // Keep pipeline status selectors, Kanban, filters and analytics aligned with the new stage set.
 const _pipe=pipe;pipe=function(){_pipe();};
