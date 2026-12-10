@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headhunter Desk · Recruitment Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\g<1>2026.12.10-clean-navigation-1\2>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.10-clean-navigation-2">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
@@ -1531,4 +1531,52 @@ if(T.tab==='auto'||T.tab==null)go(7);
 })();
 
 </script>
+
+<script>
+/* Navigation cleanup: canonical text labels, optional icons, no hard-coded tab numbers. */
+(function(){
+  'use strict';
+  if (window.__HD_NAV_CLEAN_V2__) return;
+  window.__HD_NAV_CLEAN_V2__ = true;
+  const cleanLabel = value => String(value == null ? '' : value)
+    .replace(/^\s*(?:\d+\s*[·•.\-]\s*)+/, '')
+    .trim();
+  const labels = ['JD','Sourcing','Candidates','Pipeline','Board','Stats','Dashboard','Master'];
+  // Keep the original array reference because other app modules use it for tab indexes.
+  tabs.splice(0, tabs.length, ...labels);
+  function boardReminderCount(){
+    const today = ymd(Date.now());
+    return ALL.jobs.flatMap(job => job.cands || []).filter(c =>
+      c.status !== 'Rejected' && c.status !== 'Offer' && c.status !== 'Hired' &&
+      ((c.due && c.due <= today) || (c.status === 'Replied' && !c.ack))
+    ).length;
+  }
+  function syncNavigationLabels(){
+    const nav = $('nav');
+    if (!nav) return;
+    labels.forEach((label,index) => {
+      const button = nav.children[index];
+      if (!button) return;
+      const icon = T.showNavIcons && Array.isArray(T.navEmojis) ? (T.navEmojis[index] || '') : '';
+      const reminderCount = index === 4 ? boardReminderCount() : 0;
+      const suffix = reminderCount ? ' (' + reminderCount + ')' : '';
+      button.textContent = (icon ? icon + ' ' : '') + cleanLabel(label) + suffix;
+      button.setAttribute('aria-label', cleanLabel(label) + (suffix ? ', ' + reminderCount + ' reminders' : ''));
+      button.dataset.hdqNavIndex = String(index);
+    });
+  }
+  // Keep the existing Studio icon picker; canonical labels above are used by its renderer too.
+  document.addEventListener('change', function(event){
+    if (event.target && event.target.matches('[data-hdq-show-nav-icons]')) syncNavigationLabels();
+  });
+  // The legacy reminder updater hard-coded "5 · Board". Keep its count, remove its numbering.
+  const previousBadge = badge;
+  badge = function(){
+    try { if (typeof previousBadge === 'function') previousBadge.apply(this, arguments); }
+    finally { syncNavigationLabels(); }
+  };
+  syncNavigationLabels();
+})();
+</script>
+
 </body></html>
