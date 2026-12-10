@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headhunter Desk · Recruitment Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.10-clean-navigation-2">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-version" content="2026.12.10-auto-role-projects-1">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d1c1a;--mu:#6b6a65;--bd:#e2e0d8;--ac:#0f6b5c;--acx:#fff;--ok:#1a7f4b;--mid:#b7791f;--lo:#b3412f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#ecebe6;--mu:#9a9992;--bd:#33353a;--ac:#3fb59f;--acx:#0b1f1b;--ok:#4cc48a;--mid:#e0a93f;--lo:#ec7b68}}
@@ -632,7 +632,7 @@ function applyChatGPTData(data){
  const p=pendingAI;
  if(p.type==="jd_requirements"){
   if(!data||typeof data!=="object"||Array.isArray(data)||!isStringArray(data.titles)||!isStringArray(data.must)||!Array.isArray(data.nice)||!data.nice.every(x=>typeof x==="string")||typeof (data.location||"")!=="string"||typeof (data.seniority||"")!=="string")throw new Error("JD results must contain titles[], must[], nice[], location and seniority.");
-  S.req={titles:data.titles,must:data.must,nice:data.nice,location:data.location||"",seniority:data.seniority||"",w:S.req&&S.req.w||{}};S.dq=S.dq||{loc:false,years:0};maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));save();jsel();showReq();$("anm").textContent="Requirements imported. Review and edit them below.";$("reqFeedback").textContent="ChatGPT analysis imported. Check the fields, then save to sourcing.";go(0);return "JD requirements imported.";
+  const importedReq={titles:data.titles,must:data.must,nice:data.nice,location:data.location||"",seniority:data.seniority||"",w:S.req&&S.req.w||{}};ensureJobForRole(importedReq.titles[0]||roleTitleFromJD(S.jd,importedReq),{jd:S.jd,req:importedReq,dq:S.dq||{loc:false,years:0},client:S.client});S.req=importedReq;S.dq=S.dq||{loc:false,years:0};save();jsel();showReq();$("anm").textContent="Requirements imported. Review and edit them below.";$("reqFeedback").textContent="ChatGPT analysis imported. Check the fields, then save to sourcing.";go(0);return "JD requirements imported.";
  }
  if(p.type==="candidate_sourcing"){
   if(!Array.isArray(data)||!data.length)throw new Error("Sourcing data must be a non-empty array of candidates.");
@@ -883,7 +883,7 @@ $('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  if(d.act==='rimg'){delete T.img}else if(d.act==='rlogo'){delete T.logo}
  applyT();svT();renderStudio()};
 applyT();
-function prepareJDAnalysis(){S.jd=$("jd").value.trim();if(!S.jd){$("anm").textContent="Paste or upload a job description first.";$("jd").focus();return}maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));save();
+function prepareJDAnalysis(){if(!jdEditSnapshot)jdEditSnapshot={jobId:String(S.id),jd:S.jd||'',req:S.req?JSON.parse(JSON.stringify(S.req)):null,dq:S.dq?JSON.parse(JSON.stringify(S.dq)):null,name:S.name||'',client:S.client||''};S.jd=$("jd").value.trim();if(!S.jd){$("anm").textContent="Paste or upload a job description first.";$("jd").focus();return}const detectedRole=roleTitleFromJD(S.jd,null);if(detectedRole)ensureJobForRole(detectedRole,{jd:S.jd,client:S.client});save();
  const shape={titles:["Sales Manager","Regional Sales Manager"],must:["Regional sales management","Business development"],nice:["Channel development"],location:"",seniority:""};
  const jdInstructions=[
   "Analyze the job description as an experienced recruitment consultant. Extract the role's core hiring criteria without inventing requirements. Use concise, searchable skill and experience phrases, retaining important industry terminology.",
@@ -932,7 +932,7 @@ function go(i){TAB=i;document.body.classList.remove('sl');tabs.forEach((_,k)=>{$
 function setStatus(c,s){if(c.status!==s){c.history=Array.isArray(c.history)?c.history:[];c.history.push({from:c.status||'New',to:s,at:Date.now()})}c.status=s;c.ts=c.ts||{};c.ack=false;if(s==='Rejected')c.ts.Rejected=c.ts.Rejected||Date.now();else ST.slice(1,ST.indexOf(s)+1).forEach(x=>{c.ts[x]=c.ts[x]||Date.now()});if(s==='Contacted'&&!c.due)c.due=ymd(Date.now()+(Number(T.followDays)||3)*864e5)}
 function roleTitleFromJD(text,req){
  const source=String(text||'').replace(/\u00a0/g,' ').replace(/[\t ]+/g,' ').replace(/\s*\n\s*/g,' ').trim();
- const clean=v=>String(v||'').replace(/\s+/g,' ').replace(/^[\s:–—-]+|[\s:–—-]+$/g,'').replace(/[|•▪]+$/g,'').trim();
+ const clean=v=>String(v||'').replace(/\s+/g,' ').replace(/^[\s:–—-]+|[\s:–—-]+$/g,'').replace(/[|•▪]+$/g,'').replace(/[.,;:]+$/g,'').trim();
  const stop=/(?=\s+(?:Our\s+Client|About\s+(?:the\s+)?Client|Location\s*:|Key\s+Responsibilities|Experience\s+Requirements|Qualifications?\s*&?\s*Skills|Job\s+Summary|Company\s+Overview)\b|$)/i;
  const patterns=[
   /(?:JOB\s+DESCRIPTION|JOB\s+TITLE|POSITION\s+TITLE|ROLE\s+TITLE)\s*[:–—-]?\s*(.{3,140}?)(?=\s+(?:Our\s+Client|About\s+(?:the\s+)?Client|Location\s*:|Key\s+Responsibilities|Experience\s+Requirements|Qualifications?\s*&?\s*Skills|Job\s+Summary|Company\s+Overview)\b|$)/i,
@@ -945,33 +945,84 @@ function roleTitleFromJD(text,req){
  // Fall back to the first ChatGPT-extracted title, which is normally the canonical role name.
  const candidates=(req&&Array.isArray(req.titles)?req.titles:[]).map(clean).filter(Boolean);
  if(candidates.length)return candidates[0];
- // Final fallback: recognize a clear title heading in the opening section without using company/location metadata.
- const first=source.slice(0,500);
- const m=first.match(/\b((?:Senior |Regional |Area |National |International |Country |Territory )?(?:Sales|Business Development|Commercial|Operations|Marketing|Finance|HR|Human Resources|Engineering|Project|Product|Account|Technical|Service|Supply Chain)\s+(?:Manager|Director|Head|Lead|Executive|Specialist|Engineer|Consultant))(?:\s*[–—-]\s*([A-Za-z][A-Za-z &/()]{1,45}))?/i);
- return m?clean(m[0]):'';
+ // Recognize country/region-first titles such as "Thailand Sales Manager".
+ const first=source.slice(0,700);
+ const geo='(?:Middle East|Southeast Asia|South East Asia|East Asia|North America|South America|Asia Pacific|APAC|EMEA|Thailand|Vietnam|Viet Nam|Malaysia|Indonesia|Singapore|Philippines|Cambodia|Laos|Myanmar|Brunei|China|Japan|India|UAE|Saudi Arabia|Qatar|Kuwait|Oman|Bahrain|Jordan|Turkey|Egypt|Europe|Africa)';
+ const role='(?:Regional |Area |National |International |Country |Territory |Senior )?(?:Sales|Business Development|Commercial|Operations|Marketing|Finance|HR|Human Resources|Engineering|Project|Product|Account|Technical|Service|Supply Chain)\\s+(?:Manager|Director|Head|Lead|Executive|Specialist|Engineer|Consultant)';
+ let m=first.match(new RegExp('\\b('+geo+')\\s+('+role+')\\b','i'));
+ if(m)return clean(m[2]+' – '+m[1]);
+ // Common recruitment phrasing: "seeking a Thailand Sales Manager".
+ m=source.match(new RegExp('\\b(?:seeking|hiring|recruiting|looking for|appointing)\\s+(?:a|an|the)\\s+('+geo+'\\s+'+role+')\\b','i'));
+ if(m){const x=m[1].match(new RegExp('^('+geo+')\\s+('+role+')$','i'));if(x)return clean(x[2]+' – '+x[1]);}
+ // Standard role-first fallback in the opening section.
+ m=first.match(new RegExp('\\b('+role+')(?:\\s*[–—-]\\s*('+geo+'))?','i'));
+ return m?clean(m[1]+(m[2]?' – '+m[2]:'')):'';
 }
-function maybeNameJobFromRole(title){
- const n=String(S.name||'').trim();
- const generic=!n||/^Job\s*#?\s*\d+$/i.test(n)||/^(?:untitled|new job|new role|recruitment project)$/i.test(n);
- if(!title||!generic)return false;
- const next=String(title).replace(/\s+/g,' ').trim().slice(0,90);
- if(!next||next===n)return false;
- S.name=next;
- if(typeof jsel==='function')jsel();
- save();
- const header=$('jobNameStatus');if(header)header.textContent='Role detected';
+function normalizeRoleLabel(value){
+ return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—_.,()]/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function roleLabelParts(value){
+ const raw=normalizeRoleLabel(value);
+ const geos=['middle east','south east asia','southeast asia','east asia','north america','south america','asia pacific','apac','emea','saudi arabia','united arab emirates','thailand','vietnam','viet nam','malaysia','indonesia','singapore','philippines','cambodia','laos','myanmar','brunei','china','japan','india','uae','qatar','kuwait','oman','bahrain','jordan','turkey','egypt','europe','africa'];
+ let region='';for(const g of geos){if(raw.includes(g)){region=g;break}}
+ const core=raw.replace(region,' ').replace(/\b(in|for|the)\b/g,' ').replace(/\s+/g,' ').trim();
+ return {core,region,raw};
+}
+function sameRecruitmentRole(a,b){
+ const A=roleLabelParts(a),B=roleLabelParts(b);
+ if(!A.raw||!B.raw)return false;
+ if(A.raw===B.raw)return true;
+ if(A.core&&A.core===B.core){if(A.region||B.region)return A.region===B.region;return true}
+ return false;
+}
+function isGenericJobLabel(value){const n=String(value||'').trim();return !n||/^Job\s*#?\s*\d+$/i.test(n)||/^(?:untitled|new job|new role|recruitment project)$/i.test(n)}
+function ensureJobForRole(title,options={}){
+ const next=String(title||'').replace(/\s+/g,' ').trim().slice(0,90);if(!next)return false;
+ const current=S,now=Date.now(),jd=String(options.jd??$('jd')?.value??current.jd??'').trim();
+ const req=options.req===undefined?null:options.req;
+ const dq=options.dq===undefined?null:options.dq;
+ if(!isGenericJobLabel(current.name)&&!sameRecruitmentRole(current.name,next)&&jdEditSnapshot&&String(jdEditSnapshot.jobId)===String(current.id)){
+  current.jd=jdEditSnapshot.jd||'';current.req=jdEditSnapshot.req?JSON.parse(JSON.stringify(jdEditSnapshot.req)):null;current.dq=jdEditSnapshot.dq?JSON.parse(JSON.stringify(jdEditSnapshot.dq)):{loc:false,years:0};
+ }
+ if(isGenericJobLabel(current.name)){
+  current.name=next;if(jd)current.jd=jd;if(req)current.req=JSON.parse(JSON.stringify(req));if(dq)current.dq=JSON.parse(JSON.stringify(dq));
+  jsel();save();if(jdEditSnapshot&&String(jdEditSnapshot.jobId)===String(current.id))jdEditSnapshot=null;return true;
+ }
+ if(sameRecruitmentRole(current.name,next)){
+  if(jd)current.jd=jd;if(req)current.req=JSON.parse(JSON.stringify(req));if(dq)current.dq=JSON.parse(JSON.stringify(dq));
+  jsel();save();if(jdEditSnapshot&&String(jdEditSnapshot.jobId)===String(current.id))jdEditSnapshot=null;return false;
+ }
+ // Reuse an existing project for this role rather than create duplicate job entries.
+ let target=ALL.jobs.find(j=>j!==current&&sameRecruitmentRole(j.name,next));
+ if(!target){
+  let id=now;while(ALL.jobs.some(j=>String(j.id)===String(id)))id++;
+  const inheritedReq=req?JSON.parse(JSON.stringify(req)):(current.req&&sameRecruitmentRole((current.req.titles||[])[0],next)?JSON.parse(JSON.stringify(current.req)):null);
+  target={id,name:next,client:options.client??current.client??'',jd,req:inheritedReq,dq:dq?JSON.parse(JSON.stringify(dq)):(inheritedReq&&current.dq?JSON.parse(JSON.stringify(current.dq)):{loc:false,years:0}),cands:[],jobStatus:'Open',activity:[{at:now,action:'Project created',detail:'Created automatically from a different job description: '+next}],savedViews:[]};
+  ALL.jobs.push(target);
+  toast('New recruitment project created: '+next);
+ }else{
+  // A matching project exists: keep its candidates and use the new JD/requirements.
+  if(jd)target.jd=jd;if(req)target.req=JSON.parse(JSON.stringify(req));if(dq)target.dq=JSON.parse(JSON.stringify(dq));
+  toast('Opened existing recruitment project: '+target.name);
+ }
+ if(jdEditSnapshot&&String(jdEditSnapshot.jobId)===String(current.id))jdEditSnapshot=null;
+ openJob(target,0);
  return true;
 }
+function maybeNameJobFromRole(title){return ensureJobForRole(title,{jd:S.jd,req:S.req,dq:S.dq})}
 function jsel(){$('js').innerHTML=ALL.jobs.map(j=>`<option value='${j.id}'${j===S?' selected':''}>${esc(j.name)}${j.client?' · '+esc(j.client):''}</option>`).join('')}
-$('jd').addEventListener('blur',()=>{const text=$('jd').value.trim();if(!text)return;S.jd=text;maybeNameJobFromRole(roleTitleFromJD(text,S.req));});
+let jdEditSnapshot=null;
+$('jd').addEventListener('focus',()=>{jdEditSnapshot={jobId:String(S.id),jd:S.jd||'',req:S.req?JSON.parse(JSON.stringify(S.req)):null,dq:S.dq?JSON.parse(JSON.stringify(S.dq)):null,name:S.name||'',client:S.client||''}});
+function commitJDToRoleProject(text){if(!text)return;const explicitTitle=roleTitleFromJD(text,null);if(explicitTitle)ensureJobForRole(explicitTitle,{jd:text,client:S.client});else{S.jd=text;save()}}
+$('jd').addEventListener('blur',()=>{const text=$('jd').value.trim();if(!text)return;commitJDToRoleProject(text)});
 let jdNameTimer=null;
-$('jd').addEventListener('input',()=>{if(jdNameTimer)clearTimeout(jdNameTimer);jdNameTimer=setTimeout(()=>{const text=$('jd').value.trim();if(!text)return;S.jd=text;maybeNameJobFromRole(roleTitleFromJD(text,S.req));save()},250)});
+$('jd').addEventListener('input',()=>{if(jdNameTimer)clearTimeout(jdNameTimer);jdNameTimer=setTimeout(()=>{const text=$('jd').value.trim();if(!text)return;commitJDToRoleProject(text)},650)});
 function openJob(j,t){S=j;SEL.clear();ALL.cur=j.id;save();$('jd').value=S.jd||'';showReq();jsel();if(typeof renderCvQueue==='function')renderCvQueue();go(t??(S.req?2:0))}
 $('js').onchange=()=>{const j=ALL.jobs.find(x=>String(x.id)===$('js').value);if(j)openJob(j,TAB)};
 function updateWeightLabels(){const m=Math.max(0,Math.min(100,Number(T.mustWeight??70)));if($('mustWeightLabel'))$('mustWeightLabel').textContent=m;if($('niceWeightLabel'))$('niceWeightLabel').textContent=100-m}
 function showReq(){const r=S.req||{},w=r.w||{};updateWeightLabels();$('req').classList.remove('hide');$('r_titles').value=(r.titles||[]).join(', ');$('r_must').value=(r.must||[]).map(x=>w[x]>1?x+'*'+w[x]:x).join(', ');$('r_nice').value=(r.nice||[]).join(', ');$('r_loc').value=r.location||'';$('r_sen').value=r.seniority||'';$('dq_l').checked=!!(S.dq&&S.dq.loc);$('dq_y').value=(S.dq&&S.dq.years)||'';
  const has=!!((r.titles||[]).length||(r.must||[]).length||(r.nice||[]).length||r.location||r.seniority);$('reqState').textContent=has?'Requirements available':'Not analyzed yet';$('reqHint').textContent=has?'Review the extracted requirements and adjust titles, skills, location or experience before sourcing.':'These fields are ready for editing. Analyze the job description with ChatGPT above to fill them automatically, or enter the requirements yourself.';$('reqFeedback').textContent=''}
-$('sv').onclick=()=>{const w={},titles=list($('r_titles').value),must=list($('r_must').value).map(x=>{const m=x.match(/^(.*?)\s*\*\s*(\d)$/);if(m){w[m[1].trim()]=+m[2];return m[1].trim()}return x}),nice=list($('r_nice').value);if(!titles.length&&!must.length){$('reqFeedback').textContent='Add at least one job title or must-have requirement before continuing.';$('r_titles').focus();return}S.req={titles,must,nice,location:$('r_loc').value.trim(),seniority:$('r_sen').value.trim(),w};S.dq={loc:$('dq_l').checked,years:Math.max(0,+$('dq_y').value||0)};maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));jsel();$('reqState').textContent='Saved · ready for sourcing';$('reqHint').textContent='Your requirements are saved for this job. You can return here to edit them at any time.';$('reqFeedback').textContent='Saved.';save();go(1)};
+$('sv').onclick=()=>{const w={},titles=list($('r_titles').value),must=list($('r_must').value).map(x=>{const m=x.match(/^(.*?)\s*\*\s*(\d)$/);if(m){w[m[1].trim()]=+m[2];return m[1].trim()}return x}),nice=list($('r_nice').value);if(!titles.length&&!must.length){$('reqFeedback').textContent='Add at least one job title or must-have requirement before continuing.';$('r_titles').focus();return}const savedReq={titles,must,nice,location:$('r_loc').value.trim(),seniority:$('r_sen').value.trim(),w};const savedDq={loc:$('dq_l').checked,years:Math.max(0,+$('dq_y').value||0)};ensureJobForRole(savedReq.titles[0]||roleTitleFromJD(S.jd,savedReq),{jd:S.jd,req:savedReq,dq:savedDq,client:S.client});S.req=savedReq;S.dq=savedDq;jsel();$('reqState').textContent='Saved · ready for sourcing';$('reqHint').textContent='Your requirements are saved for this job. You can return here to edit them at any time.';$('reqFeedback').textContent='Saved.';save();go(1)};
 function local(t){const r=S.req,w=r.w||{},x=t.toLowerCase(),M=r.must.map(s=>[s,w[s]||1]),N=r.nice.map(s=>[s,1]),sm=a=>a.reduce((n,y)=>n+y[1],0),hit=a=>a.filter(y=>x.includes(y[0].toLowerCase())),hm=hit(M),hn=hit(N),ym=(x.match(/(\d{1,2})\+?\s*(?:years|yrs|năm)/g)||[]).map(y=>parseInt(y)),a=sm(M)?sm(hm)/sm(M):1,b=sm(N)?sm(hn)/sm(N):a;const mw=(T.mustWeight||70)/100;return{score:Math.round(100*(mw*a+(1-mw)*b)),matched:[...hm,...hn].map(y=>y[0]),missing:M.filter(y=>!hm.includes(y)).map(y=>y[0]),years:ym.length?Math.max(...ym):null,why:`Keyword match: ${hm.length}/${M.length} must-haves and ${hn.length}/${N.length} nice-to-haves, weighted.`,summary:'Keyword match only.'}}
 function fin(a,b){const d=S.dq||{},o=Object.assign({},a);o.dq=[];if(d.years&&a.years!=null&&a.years<d.years)o.dq.push('Under '+d.years+' yrs');if(d.loc&&S.req.location&&a.location&&!(a.location+' '+b).toLowerCase().includes(S.req.location.toLowerCase()))o.dq.push('Outside '+S.req.location);else if(d.loc&&S.req.location&&!a.location)o.dq.push('Location not evidenced — verify');if(o.dq.length)o.score=Math.min(o.score|0,35);return o}
 function scoreBlocksLocal(bl){return bl.map((b,i)=>{const a=fin(local(b),b),url=(b.match(/https:\/\/\S+/)||[""])[0];return{id:Date.now()+i,name:b.split("\n")[0].split("|")[0].trim().slice(0,60)||"Candidate",url,headline:"",score:a.score|0,matched:a.matched||[],missing:a.missing||[],summary:a.summary||"Keyword match only.",why:a.why||"",dq:a.dq||[],years:a.years??null,status:"New",ts:{},note:"",msg:"",raw:b.slice(0,5000),src:srcOf(url,b)}})}
@@ -1185,7 +1236,7 @@ function jobs(){
  const filterJobs=()=>{const q=$('jobSearch').value.toLowerCase(),st=$('jobStatusFilter').value;$$('[data-job-card]').forEach(el=>el.classList.toggle('hide',!(el.dataset.jobname.includes(q)&&(!st||el.dataset.jobstatus===st))))};
  $('jobSearch').oninput=filterJobs;$('jobStatusFilter').onchange=filterJobs;
 }
-maybeNameJobFromRole(roleTitleFromJD(S.jd,S.req));jsel();
+ensureJobForRole((S.req&&S.req.titles&&S.req.titles[0])||roleTitleFromJD(S.jd,S.req),{jd:S.jd,req:S.req,dq:S.dq,client:S.client});jsel();
 go(T.tab==='auto'?(S.req?(S.cands.length?2:1):0):+T.tab);badge();ind('All changes saved');
 </script><script>
 (function(){
